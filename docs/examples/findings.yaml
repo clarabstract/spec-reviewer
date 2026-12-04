@@ -1,0 +1,51 @@
+format: https://github.com/clarabstract/spec-reviewer/blob/main/docs/findings-format.md
+package: room-booking-service
+mode: code
+reviewed:
+  commit: 4e1c9a7
+  dirty: false
+  date: 2026-12-04
+findings:
+  - id: confirm-cancelled
+    kind: code
+    severity: high
+    text: >
+      `confirmBooking` confirms a cancelled booking: it sets the
+      status without checking the current state.
+    cite:
+      - src/operations/confirm-booking.ts:31
+    breaks: entities.booking.lifecycles.status.transitions.confirm
+  - id: cancel-deletes-row
+    kind: code
+    severity: medium
+    text: >
+      `cancelBooking` deletes the row, but the contract keeps a
+      cancelled booking as a final state.
+    cite:
+      - src/operations/cancel-booking.ts:22-27
+    breaks: entities.booking.lifecycles.status.states.cancelled
+  - id: cancel-destructive
+    kind: spec
+    severity: medium
+    text: >
+      `cancelBooking` declares a destructive effect, but
+      {entities.booking.lifecycles.status.transitions.cancel} keeps
+      the booking, so callers are told to confirm a step that loses
+      nothing.
+    cite:
+      - spec/schema.graphql:170
+      - spec/entities/booking.yaml:45
+    breaks: schema.Mutation.cancelBooking
+  - id: hold-then-plan-no-chat
+    kind: plan
+    severity: low
+    solution: room-booking
+    text: >
+      The slice asks for holds made in chat to show in the day plan,
+      but no incoming connection uses `holdRoom` from chat.
+    cite:
+      - spec/plan/room-booking/spec/requirements.yaml:21
+    breaks: room-booking:requirements.integrations.hold-then-plan
+    suggest: >
+      Add the chat surface's connection to this component, or drop
+      the requirement from this slice.
