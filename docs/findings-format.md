@@ -1,6 +1,6 @@
 # Findings file format
 
-Status: proposal, 2026-12-04. Not agreed, not built. SKILL.md still reports findings in its reply, and the review viewer doesn't read this file yet.
+Status: proposal, 2026-12-04, with Clara's decisions of that day folded in. Not built. SKILL.md still reports findings in its reply, and the review viewer doesn't read this file yet.
 
 spec-reviewer writes every finding of one review to one YAML file, so the [review viewer](https://github.com/clarabstract/review-viewer) can show each finding and the reviewer can agree with it or dismiss it. The reply still says what it says today (one line per finding, or "none"); the file is what the viewer, the orchestrator and the threads that act on findings read.
 
@@ -8,7 +8,7 @@ spec-reviewer writes every finding of one review to one YAML file, so the [revie
 
 `review/findings.yaml` in the package root, beside `review/answers.yaml` and spec-component's `review/provenance.yaml`. It is a working file: gitignored, like the answers, and replaced whole by each review run. A run with no findings still writes the file, with `findings: []`, so the viewer can tell "reviewed, nothing found" from "not reviewed".
 
-It is not `findings/`. That folder blocks spec-component and the checker while it holds anything, so a finding nobody has looked at yet must not land there. A plan finding reaches `findings/` only once the reviewer agrees with it (see [After the review](#after-the-review)).
+It is not `findings/`. That folder blocks spec-component and the checker while it holds anything, so a finding nobody has looked at yet must not land there. A plan finding reaches `findings/` only once it's agreed: by the reviewer, or by being rated Skip (see [After the review](#after-the-review)).
 
 ## Example
 
@@ -91,22 +91,31 @@ These are the same keys `review/provenance.yaml` and the attention-rater use, so
 
 ## In the viewer
 
-Each finding is one target. Proposed address: `finding: <id>`, a fourth form beside `note`, `on` and `at`. It accepts `verdict` and `comment`, and counts toward "to decide" until it has a verdict or an outcome.
+Findings show on the package's one review page, the same page as the contract: each finding sits on the item it breaks, the way the planner's page shows notes on the plan. Each finding is one target, with a new address form, `finding: <id>`, beside `note`, `on` and `at`. It accepts `verdict` and `comment`.
 
-| Button | Stored as | Means |
+**Nothing blocks per finding.** The whole review runs first and writes every finding. Then the reviewer looks at the list once and approves it, by exception:
+
+- The attention-rater rates each finding like any other item. A finding rated Skip is folded into a count and goes ahead without the reviewer. If every finding is Skip, nothing waits for the reviewer at all.
+- The reviewer reads the rest and **dismisses** the ones that aren't real problems. A comment on any finding (dismissed or not) is passed to whoever fixes it.
+- **Approve list** then agrees with every finding the reviewer didn't dismiss, in one click.
+
+| Action | Stored as | Means |
 | --- | --- | --- |
-| Agree | `verdict: accept` | It's a real problem: send it where its kind says |
-| Dismiss | `verdict: overrule` | Not a problem. A comment saying why is optional |
+| Dismiss | `verdict: overrule` on the finding | Not a problem. A comment saying why is optional |
+| Comment | `comment` on the finding | Passed on with it: "fix it this way", or why it was dismissed |
+| Approve list | `verdict: accept` at `at: findings` | Every finding without its own verdict is agreed |
 
 Stored in `review/answers.yaml` like every other answer:
 
 ```yaml
 answers:
-  - finding: confirm-cancelled
-    verdict: accept
   - finding: cancel-destructive
     verdict: overrule
     comment: Destructive is right; cancelling frees the slot for good.
+  - finding: confirm-cancelled
+    comment: Check the state in the database, not in memory.
+  - at: findings
+    verdict: accept
 ```
 
 What the page shows for a finding, all worked out by the adapter, none of it stored:
@@ -115,11 +124,17 @@ What the page shows for a finding, all worked out by the adapter, none of it sto
 - The cited lines, read from the package at the reviewed commit, and a mark when the cited file has changed since `reviewed.commit`.
 - The item it breaks, shown as that item, so the reviewer sees the contract text beside the complaint. In a spec-component page, the finding sits on that item.
 - When `review/provenance.yaml` has an entry for that item, its origin, and for `told` the reviewer's quoted words. A finding against something the reviewer decided is the one most worth reading.
-- When the attention-rater rated that item, its level.
+- The finding's own attention level, and the level of the item it breaks.
 
 An answer whose finding is gone after a rerun is kept and listed, as the viewer already does for any target that's gone.
 
+## Reruns
+
+A rerun of spec-reviewer starts fresh: it doesn't read the previous findings file or the answers, so neither can sway it. Fixing is someone else's job. The spec thread (spec-component) or the build thread reads the agreed findings and the reviewer's comments, makes the changes, and writes an outcome on each. Then spec-reviewer runs again on the result. Ids are made from what's wrong, so a problem found again usually keeps its id, and a verdict given on it before still shows.
+
 ## After the review
+
+Agreed findings include those rated Skip, which go ahead without the reviewer.
 
 - **Agreed code and spec findings** go to the build or spec thread, which writes an outcome on the entry with the viewer's `outcome` command when it has dealt with it ("fixed in a1b2c3d").
 - **Agreed plan findings** are written to `findings/<id>.md` in the shape the planner and spec-component already use: the component (this package), what was found with its citations, the part of the plan by reference (`breaks`), and `suggest`. Whoever applies the answers writes it, then it's routed as today.
@@ -128,6 +143,5 @@ An answer whose finding is gone after a rerun is kept and listed, as the viewer 
 
 ## Left out of v0
 
-- Attention ratings on the findings themselves.
 - A log of dismissed findings to measure the reviewer's own precision.
 - Breaking-change and "which sites need a look" findings from the later design (the spec-reviewer note in the ideas vault). They would be new `kind`s in this same file.
