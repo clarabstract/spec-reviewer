@@ -32,13 +32,15 @@ You must not be the session that wrote the contract or the code. If you were, sa
 
 ## Report
 
-One line per finding: what's wrong, a `path:line` citation, and the contract item or requirement it breaks. Rank them by how much harm they'd do. Say which of three kinds each is:
+Write every finding to `review/findings.yaml` in the package root, in the format in [docs/findings-format.md](docs/findings-format.md). Replace the file whole on each run, and write it even when there's nothing to report (`findings: []`). Each finding says what's wrong, cites `path:line`, and names the contract item or requirement it breaks by reference. Rank them by how much harm they'd do. Say which of three kinds each is:
 
 - **Code:** goes back to the build.
 - **Spec:** goes back to spec-component.
-- **Plan:** a slice is wrong. Write it as a finding in `findings/`, naming the solution.
+- **Plan:** a slice is wrong. Name the solution. Don't write it to `findings/`: that folder stops spec-component, so a plan finding goes there only once it's agreed.
 
-If there are no findings, say "none" and nothing else. The person's attention is the scarce thing.
+Start fresh every run: don't read an earlier `review/findings.yaml` or `review/answers.yaml`, so neither sways you. Never quote a file in a finding, and never put case text in one.
+
+Then reply with one line per finding, in the same order, or "none" and nothing else. The person's attention is the scarce thing.
 
 ## Later
 

@@ -1,6 +1,6 @@
 # Findings file format
 
-Status: proposal, 2026-12-04, with Clara's decisions of that day folded in. Not built. SKILL.md still reports findings in its reply, and the review viewer doesn't read this file yet.
+Status: agreed 2026-12-04. Built the same day: SKILL.md writes this file, review-viewer v0.3.1 has the `finding:` address, Dismiss and Approve list, and spec-component's review page (spec-service `scripts/`) shows the findings. Not built yet: attention ratings on findings (so a Skip finding doesn't yet go ahead on its own), and writing agreed plan findings to `findings/`. SKILL.md still reports findings in its reply, and the review viewer doesn't read this file yet.
 
 spec-reviewer writes every finding of one review to one YAML file, so the [review viewer](https://github.com/clarabstract/review-viewer) can show each finding and the reviewer can agree with it or dismiss it. The reply still says what it says today (one line per finding, or "none"); the file is what the viewer, the orchestrator and the threads that act on findings read.
 
