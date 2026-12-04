@@ -1,6 +1,6 @@
 # Findings file format
 
-Status: agreed 2026-12-04. Built the same day: SKILL.md writes this file, review-viewer v0.3.1 has the `finding:` address, Dismiss and Approve list, and spec-component's review page (spec-service `scripts/`) shows the findings. Not built yet: attention ratings on findings (so a Skip finding doesn't yet go ahead on its own), and writing agreed plan findings to `findings/`.
+Status: agreed 2026-12-04. Built the same day: SKILL.md writes this file, review-viewer v0.3.1 has the `finding:` address, Dismiss and Approve list, and spec-component's review page (spec-service `scripts/`) shows the findings. Writing agreed plan findings to `findings/` is now a step in project-orchestrator's SKILL.md ("Agreed plan findings"): plain instructions for the thread that applies the answers, no script. Not built yet: attention ratings on findings (so a Skip finding doesn't yet go ahead on its own).
 
 spec-reviewer writes every finding of one review to one YAML file, so the [review viewer](https://github.com/clarabstract/review-viewer) can show each finding and the reviewer can agree with it or dismiss it. The reply still says what it says today (one line per finding, or "none"); the file is what the viewer, the orchestrator and the threads that act on findings read.
 
@@ -137,7 +137,7 @@ A rerun of spec-reviewer starts fresh: it doesn't read the previous findings fil
 Agreed findings include those rated Skip, which go ahead without the reviewer.
 
 - **Agreed code and spec findings** go to the build or spec thread, which writes an outcome on the entry with the viewer's `outcome` command when it has dealt with it ("fixed in a1b2c3d").
-- **Agreed plan findings** are written to `findings/<id>.md` in the shape the planner and spec-component already use: the component (this package), what was found with its citations, the part of the plan by reference (`breaks`), and `suggest`. Whoever applies the answers writes it, then it's routed as today.
+- **Agreed plan findings** are written to `findings/<id>.md` in the shape the planner and spec-component already use: the component (this package), what was found with its citations, the part of the plan by reference (`breaks`), and `suggest`. Whoever applies the answers writes it (the spec thread after a spec-mode review, the build thread after a code-mode one), adding the reviewer's comment on the finding if there is one, then it's routed as today. project-orchestrator's SKILL.md has the steps.
 - **Dismissed findings** go nowhere. They stay in the answers until the answers are applied.
 - **An agreed finding on an item rated below Review** is a miss for the attention-rater's calibration log: the item reference, never the finding's text beyond one line. The thread that applies the answers writes it with the viewer's `calibrate` command, as for any other miss.
 
