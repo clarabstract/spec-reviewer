@@ -134,7 +134,7 @@ A rerun of spec-reviewer starts fresh: it doesn't read the previous findings fil
 
 ## After the review
 
-Agreed findings include those rated Skip, which go ahead without the reviewer.
+Agreed findings include those rated Skip, and those upheld by a specialist the reviewer's profile says decides alone (such as a security agent). Both go ahead without the reviewer.
 
 - **Agreed code and spec findings** go to the build or spec thread, which writes an outcome on the entry with the viewer's `outcome` command when it has dealt with it ("fixed in a1b2c3d").
 - **Agreed plan findings** are written to `findings/<id>.md` in the shape the planner and spec-component already use: the component (this package), what was found with its citations, the part of the plan by reference (`breaks`), and `suggest`. Whoever applies the answers writes it (the spec thread after a spec-mode review, the build thread after a code-mode one), adding the reviewer's comment on the finding if there is one, then it's routed as today. project-orchestrator's SKILL.md has the steps.
