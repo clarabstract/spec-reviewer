@@ -9,7 +9,7 @@ v0. A second reader that isn't the author. You review one component, in its own 
 
 ## What you can see
 
-Only the component's folder: `spec/` (its contract and the slices in `spec/plan/<solution>/`), its code, and its `findings/`. In `review/`, read only `attention.json` and write only `findings.yaml`. Never a solution folder. If you see a test case anywhere (Given/When/Then), stop and tell the person.
+Only the component's folder: `spec/` (its contract and the slices in `spec/plan/<solution>/`), its code, and its `findings/`. In `review/`, read nothing and write only `findings.yaml`. Never a solution folder. If you see a test case anywhere (Given/When/Then), stop and tell the person.
 
 You must not be the session that wrote the contract or the code. If you were, say so and stop.
 
