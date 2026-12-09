@@ -1,6 +1,6 @@
 # Findings file format
 
-Status: agreed 2026-12-04. Built the same day: SKILL.md writes this file, review-viewer v0.3.1 has the `finding:` address, Dismiss and Approve list, and spec-component's review page (spec-service `scripts/`) shows the findings. Writing agreed plan findings to `findings/` is now a step in project-orchestrator's SKILL.md ("Agreed plan findings"): plain instructions for the thread that applies the answers, no script. Not built yet: attention ratings on findings (so a Skip finding doesn't yet go ahead on its own).
+Status: agreed 2026-12-04. Built the same day: SKILL.md writes this file, review-viewer v0.3.1 has the `finding:` address, Dismiss and Approve list, and spec-component's review page shows the findings. Writing agreed plan findings to `findings/` is now a step in project-orchestrator's SKILL.md ("Agreed plan findings"): plain instructions for the thread that applies the answers, no script. Not built yet: attention ratings on findings (so a Skip finding doesn't yet go ahead on its own).
 
 spec-reviewer writes every finding of one review to one YAML file, so the [review viewer](https://github.com/clarabstract/review-viewer) can show each finding and the reviewer can agree with it or dismiss it. The reply still says what it says today (one line per finding, or "none"); the file is what the viewer, the orchestrator and the threads that act on findings read.
 
@@ -12,7 +12,7 @@ It is not `findings/`. That folder blocks spec-component and the checker while i
 
 ## Example
 
-[examples/findings.yaml](examples/findings.yaml), a code-mode review of spec-service's `room-booking-service` example (two of its four findings):
+[examples/findings.yaml](examples/findings.yaml), a code-mode review of spec-component's `room-booking-service` example (two of its four findings):
 
 ```yaml
 format: https://github.com/clarabstract/spec-reviewer/blob/main/docs/findings-format.md
@@ -47,7 +47,7 @@ findings:
       the requirement from this slice.
 ```
 
-Same layout rules as spec-service's YAML files: `format` first, lines within 70 columns, longer text as a folded block.
+Same layout rules as spec-component's YAML files: `format` first, lines within 70 columns, longer text as a folded block.
 
 ## The file
 
