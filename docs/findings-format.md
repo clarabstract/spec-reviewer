@@ -6,7 +6,7 @@ spec-reviewer writes every finding of one review to one YAML file, so the [revie
 
 ## Where it lives
 
-`review/findings.yaml` in the package root, beside `review/answers.yaml` and spec-component's `review/provenance.yaml`. It is a working file: gitignored, like the answers, and replaced whole by each review run. A run with no findings still writes the file, with `findings: []`, so the viewer can tell "reviewed, nothing found" from "not reviewed".
+`review/findings.yaml` in the package root, beside `review/answers.yaml` and spec-component's `review/provenance.yaml`. It is a working file: gitignored, like the answers, and replaced whole by each review run (spec-component's `scripts/commit-records.mjs` adds the ignore lines to a package that lacks them). A run with no findings still writes the file, with `findings: []`, so the viewer can tell "reviewed, nothing found" from "not reviewed".
 
 It is not `findings/`. That folder blocks spec-component and the checker while it holds anything, so a finding nobody has looked at yet must not land there. A plan finding reaches `findings/` only once it's agreed: by the reviewer, or by being rated Skip (see [After the review](#after-the-review)).
 
