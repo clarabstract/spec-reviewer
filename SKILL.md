@@ -18,7 +18,7 @@ You must not be the session that wrote the contract or the code. If you were, sa
 **Spec mode** (a drafted contract, before the person approves it):
 
 - Every capability in every incoming connection's `uses`, in every slice, exists in the contract.
-- Nothing contradicts any slice's `does-not` or no-gos.
+- Nothing contradicts any slice's `does-not`, or the no-gos in its `plan-context.yaml` (in `solution-spec.yaml` in an older slice). If there's no `plan-context.yaml` and the slice isn't an older one, say you couldn't check the no-gos.
 - Nothing in the contract serves no requirement. The checker covers this mechanically, so look for things it can't see: behaviour described in prose that no requirement asks for.
 - No slice decides something for another solution: a requirement from one slice doesn't quietly narrow what another slice relies on.
 - A fake built from the contract alone could stand in for the component in its callers' tests.
