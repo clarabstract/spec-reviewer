@@ -6,7 +6,7 @@ spec-reviewer writes every finding of one review to one YAML file, so the [revie
 
 ## Where it lives
 
-`review/findings.yaml` in the package root, beside `review/answers.yaml` and spec-component's `review/provenance.yaml`. It is a working file: gitignored, like the answers, and replaced whole by each review run (spec-component's `scripts/commit-records.mjs` adds the ignore lines to a package that lacks them). A run with no findings still writes the file, with `findings: []`, so the viewer can tell "reviewed, nothing found" from "not reviewed".
+`review/findings.yaml` in the package root, beside `review/answers.yaml` and spec-component's `review/provenance.yaml`. It is a working file: gitignored, like the answers, and replaced whole by each review run (spec-component's `scripts/commit-records.mjs` adds the ignore lines to a package that lacks them). A file that can't be read whole (not YAML, no `findings` list, a finding with no text or kind, a bad, missing or repeated `id`) stops everything: nothing in it goes ahead until it's put right. A run with no findings still writes the file, with `findings: []`, so the viewer can tell "reviewed, nothing found" from "not reviewed".
 
 It is not `findings/`. That folder blocks spec-component and the checker while it holds anything, so a finding nobody has looked at yet must not land there. A plan finding reaches `findings/` only once it's agreed: by the reviewer, or by being rated Skip (see [After the review](#after-the-review)).
 
@@ -65,7 +65,7 @@ Same layout rules as spec-component's YAML files: `format` first, lines within 7
 
 | Field | Required | Holds |
 | --- | --- | --- |
-| `id` | Yes | Kebab-case, unique in the file, made from what's wrong rather than a counter, so a rerun that finds the same problem tends to give it the same id and the reviewer's verdict on it still applies |
+| `id` | Yes | Kebab-case, unique in the file, made from what's wrong rather than a counter, so a rerun that finds the same problem tends to give it the same id, and the reviewer's verdict still applies when the text is the same too |
 | `kind` | Yes | `code` (goes back to the build), `spec` (goes back to spec-component) or `plan` (a slice is wrong) |
 | `severity` | Yes | `high`, `medium` or `low`: how much harm it would do if left |
 | `text` | Yes | What's wrong, in one or two sentences, in the reviewer's own words. Restricted prose, as in the viewer: backticks and `{references}` only, no HTML, no Markdown beyond that |
@@ -95,17 +95,17 @@ Findings show on the package's one review page, the same page as the contract: e
 
 **Nothing blocks per finding.** The whole review runs first and writes every finding. Then the reviewer looks at the list once and approves it, by exception:
 
-- The attention-rater rates each finding like any other item, right after the run and before anyone acts on one. The ratings are in `review/findings-attention.json`, keyed `finding:<id>`. A finding rated Skip is folded into a count and goes ahead without the reviewer, at once. If every finding is Skip, nothing waits for the reviewer at all. One nobody has rated waits.
+- The attention-rater rates each finding like any other item, right after the run and before anyone acts on one. The ratings are in `review/findings-attention.json`, keyed `finding:<id>`. A finding rated Skip is folded into a count and goes ahead without the reviewer, at once, unless they commented or asked something on it that has no answer yet. If every finding is Skip, nothing waits for the reviewer at all. One nobody has rated waits.
 - The findings are in groups by `kind`, each headed by what it is about and where an agreed one goes.
 - The reviewer reads the rest and **dismisses** the ones that aren't real problems. A comment on any finding (dismissed or not) is passed to whoever fixes it.
 - **Approve list** then agrees with every finding the reviewer didn't dismiss, in one click.
 
 | Action | Stored as | Means |
 | --- | --- | --- |
-| Dismiss | `verdict: overrule` on the finding | Not a problem. A comment saying why is optional. It can be dismissed after it was fixed too: whoever fixed it takes that back |
+| Dismiss | `verdict: overrule` on the finding | Not a problem. A comment saying why is optional. It can be dismissed while it's being fixed or after: whoever works on it takes back what was done |
 | Correct a rating | `factors` on the finding | Its level is worked out again at once, so it may start or stop waiting |
 | Comment | `comment` on the finding | Passed on with it: "fix it this way", or why it was dismissed |
-| Approve list | `verdict: accept` at `at: findings` | Every finding without its own verdict is agreed |
+| Approve list | `verdict: accept` at `at: findings` | Every finding in the list as it reads now, without its own verdict, is agreed. Not one that comes later, changes, or is handed back after, and not one a specialist has |
 
 Stored in `review/answers.yaml` like every other answer:
 
@@ -132,13 +132,13 @@ An answer whose finding is gone after a rerun is kept and listed, as the viewer 
 
 ## Reruns
 
-A rerun of spec-reviewer starts fresh: it doesn't read the previous findings file or the answers, so neither can sway it. Fixing is someone else's job. The spec thread (spec-component) or the build thread reads the agreed findings and the reviewer's comments, makes the changes, and writes an outcome on each. Then spec-reviewer runs again on the result. Ids are made from what's wrong, so a problem found again usually keeps its id, and a verdict given on it before still shows.
+A rerun of spec-reviewer starts fresh: it doesn't read the previous findings file or the answers, so neither can sway it. Fixing is someone else's job. The spec thread (spec-component) or the build thread reads the agreed findings and the reviewer's comments, makes the changes, and writes an outcome on each. Then spec-reviewer runs again on the result. Ids are made from what's wrong, so a problem found again usually keeps its id. What's on record for an id counts only for what it was given on: an approval, a dismissal, a corrected rating or a specialist's decision for that wording of `kind` and `text`, and an outcome for that run. So a finding agreed or dismissed before stays so when it comes back in the same words, one with new words waits again (its card says it was dismissed or decided in an earlier wording), and a fixed one that's listed again isn't fixed.
 
-Ratings don't carry over. They name the findings file they were made from, so once a run replaces it they count for nothing, and every finding waits until the new list has been rated whole. A finding that stayed is rated again, because the same id may say something else now. What the reviewer corrected stays with the id, like their verdict. A finding that went loses its rating with the rest, and its entry in the provenance record is removed.
+Ratings don't carry over. They name the findings file they were made from, so once a run replaces it they count for nothing, and every finding waits until the new list has been rated whole. A finding that stayed is rated again, because the same id may say something else now. What the reviewer corrected stays while the wording does, like their verdict. A finding that went loses its rating with the rest, and its entry in the provenance record is removed.
 
 ## After the review
 
-Which findings are agreed, and go ahead, is the rule in spec-component's SKILL.md ("A reviewer's findings"); review-viewer's `findings` command prints it for each. Who decided a finding, what and why is recorded in `review/provenance.yaml` under `finding:<id>` (the attention-rater skill's provenance format), where the rater and the page read it.
+Which findings are agreed, and go ahead, is the rule in spec-component's SKILL.md ("A reviewer's findings"); review-viewer's `findings` command prints it for each. Who decided a finding, what and why is recorded in `review/provenance.yaml` under `finding:<id>` (the attention-rater skill's provenance format), where the rater and the page read it. The entry names the wording it's about (`of`), and stays out of git until the outcome is `fixed` or `moot`.
 
 - **Agreed code and spec findings** go to the build or spec thread, which writes an outcome on the entry with the viewer's `outcome` command when it has dealt with it: what changed, where, and what is left, in a sentence or two ("`confirmBooking` now refuses a cancelled booking, in a1b2c3d"), and nothing about who decided or whether a reviewer confirmed it. It goes with `--status`: `fixed`, `moot` when the finding no longer applies, or `not-fixed` when the thread disagrees or leaves it to the reviewer (the text says why). The viewer takes a finding off the reviewer's list only for `fixed` or `moot`; with `not-fixed`, or an outcome written without a status, it still waits for the reviewer. It never reads the outcome's text to decide, and it doesn't mark as new an outcome on a finding that needed nothing from the reviewer and that they said nothing on. A contract change that needs the reviewer's agreement is never asked for in an outcome: it is a choice on the changed item.
 - **Agreed plan findings** are written to `findings/<id>.md` in the shape the planner and spec-component already use: the component (this package), what was found with its citations, the part of the plan by reference (`breaks`), and `suggest`. Whoever applies the answers writes it (the spec thread after a spec-mode review, the build thread after a code-mode one), adding the reviewer's comment on the finding if there is one, then it's routed as today. project-orchestrator's SKILL.md has the steps. The finding's id and package stay in the plan's provenance record, on each item it changed.
