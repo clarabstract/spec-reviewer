@@ -36,9 +36,9 @@ Write every finding to `review/findings.yaml` in the package root, in the format
 
 - **Code:** goes back to the build.
 - **Spec:** goes back to spec-component.
-- **Plan:** a slice is wrong. Name the solution. Don't write it to `findings/`: that folder stops spec-component, so a plan finding goes there only once it's agreed.
+- **Plan:** a slice is wrong. Name the solution. Don't write it to `findings/`: that folder stops spec-component, so a plan finding goes there only once it's agreed. The thread that works on the findings writes it.
 
-Start fresh every run: don't read an earlier `review/findings.yaml` or `review/answers.yaml`, so neither sways you. Never quote a file in a finding, and never put case text in one.
+Start fresh every run: don't read an earlier `review/findings.yaml`, `review/answers.yaml` or `review/findings-attention.json`, so none of them sways you. Don't rate the findings or fix any: both come after you, and are other agents' work. Never quote a file in a finding, and never put case text in one.
 
 Then reply with one line per finding, in the same order, or "none" and nothing else. The person's attention is the scarce thing.
 
