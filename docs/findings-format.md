@@ -1,6 +1,6 @@
 # Findings file format
 
-Status: agreed 2026-12-04. Built the same day: SKILL.md writes this file, review-viewer v0.3.1 has the `finding:` address, Dismiss and Approve list, and spec-component's review page shows the findings. Attention ratings on findings, and those rated Skip going ahead on their own, were built 2026-12-15. What the thread that works on the findings does is in spec-component's SKILL.md ("A reviewer's findings"), and how plan findings are routed is in project-orchestrator's ("Agreed findings").
+Status: agreed 2026-12-04. Built the same day: SKILL.md writes this file, review-viewer v0.3.1 has the `finding:` address, Dismiss and Approve list (the List approved box since v0.22.0), and spec-component's review page shows the findings. Attention ratings on findings, and those rated Skip going ahead on their own, were built 2026-12-15. What the thread that works on the findings does is in spec-component's SKILL.md ("A reviewer's findings"), and how plan findings are routed is in project-orchestrator's ("Agreed findings").
 
 spec-reviewer writes every finding of one review to one YAML file, so the [review viewer](https://github.com/clarabstract/review-viewer) can show each finding and the reviewer can agree with it or dismiss it. The reply still says what it says today (one line per finding, or "none"); the file is what the viewer, the orchestrator and the threads that act on findings read.
 
@@ -98,14 +98,14 @@ Findings show on the package's one review page, the same page as the contract: e
 - The attention-rater rates each finding like any other item, right after the run and before anyone acts on one. The ratings are in `review/findings-attention.json`, keyed `finding:<id>`. A finding rated Skip is folded into a count and goes ahead without the reviewer, at once, unless they commented or asked something on it that has no answer yet: then it's answered first. If every finding is Skip, nothing waits for the reviewer at all. One nobody has rated waits.
 - The findings are in groups by `kind`, each headed by what it is about and where an agreed one goes.
 - The reviewer reads the rest and **dismisses** the ones that aren't real problems. A comment on a finding goes to whoever works on it, who answers it before doing anything else there.
-- **Approve list** then agrees with every finding the reviewer didn't dismiss, in one click.
+- The **List approved** box then agrees with every finding the reviewer didn't dismiss, in one click. It is a state, not a button: ticked while the approval covers every finding listed now, half-ticked while an earlier approval misses findings that came or changed since, empty when there is none. Unticking it takes the approval back.
 
 | Action | Stored as | Means |
 | --- | --- | --- |
 | Dismiss | `verdict: overrule` on the finding | Not a problem. A comment saying why is optional. It can be dismissed while it's being fixed or after: whoever works on it takes back what was done |
 | Correct a rating | `factors` on the finding | Its level is worked out again at once, so it may start or stop waiting |
 | Comment | `comment` on the finding | Answered before anything else is done on the finding: with a plain answer it stays where it stood, and one that can't be followed, or asks for something else than the finding, is handed back, a finished one too. The answer names the comment it's for (the `outcome` command's `--answers`, with the sum the `findings` command prints), so one written or edited since still needs an answer. On a dismissed finding it says why, and needs no answer |
-| Approve list | `verdict: accept` at `at: findings` | Every finding in the list as it reads now, without its own verdict, is agreed. Not one that comes later, changes, or is handed back after, and not one a specialist has |
+| List approved | `verdict: accept` at `at: findings`, with `verdict-at`, when it was approved (written by the server) | Every finding in the list as it reads now, without its own verdict, is agreed. Not one that comes later, changes, or is handed back after, and not one a specialist has |
 
 Stored in `review/answers.yaml` like every other answer:
 
@@ -118,6 +118,7 @@ answers:
     comment: Check the state in the database, not in memory.
   - at: findings
     verdict: accept
+    verdict-at: 2026-12-04T18:12:03.512Z
 ```
 
 What the page shows for a finding, all worked out by the adapter, none of it stored:
