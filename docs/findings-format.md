@@ -78,7 +78,7 @@ Same layout rules as spec-component's YAML files: `format` first, lines within 7
 
 `breaks` and every `{reference}` in `text` are spec-links references, the one way items are named everywhere else:
 
-- A contract item: `entities.booking.rules.no-overlap`, `entities.booking.lifecycles.status.transitions.confirm`, `schema.Mutation.cancelBooking`. For a library, the export name as the contract writes it.
+- A contract item: `entities.booking.rules.no-overlap`, `entities.booking.lifecycles.status.transitions.confirm`, `schema.Mutation.cancelBooking`. For a library, the export name as the contract writes it. For a UI, the item with `ui.` in front: `ui.screens.rooms.actions.remove-room`.
 - A requirement of a solution: `room-booking:requirements.book.confirm`. Only the key crosses the plan/package line, never the requirement's cases.
 
 These are the same keys `review/provenance.yaml` and the attention-rater use, so a finding can be joined to an item's rating and origin without either file copying the other.

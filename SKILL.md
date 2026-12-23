@@ -1,6 +1,6 @@
 ---
 name: spec-reviewer
-description: Independently reviews one component against its spec. In spec mode, checks a drafted contract against the slices it must serve before the person approves it; in code mode, checks a built component, a service's SQL schema and migrations included, against its approved contract. Reports findings only. Use when asked to review a spec or contract, check that an implementation follows its spec, or "run spec-reviewer".
+description: Independently reviews one component against its spec. In spec mode, checks a drafted contract against the slices it must serve before the person approves it; in code mode, checks a built component against its approved contract, a service's SQL schema and migrations included, and a UI by driving it in a real browser. Reports findings only. Use when asked to review a spec or contract, check that an implementation follows its spec, or "run spec-reviewer".
 ---
 
 # spec-reviewer
@@ -21,7 +21,7 @@ You must not be the session that wrote the contract or the code. If you were, sa
 - Nothing contradicts any slice's `does-not`, or the no-gos in its `plan-context.yaml` (in `solution-spec.yaml` in an older slice). If there's no `plan-context.yaml` and the slice isn't an older one, say you couldn't check the no-gos.
 - Nothing in the contract serves no requirement, except what the person asked for directly in a change to an existing contract. That has an empty `serves` or no `@spec`, the checker notes it and the person approves it, so it isn't a finding by itself. The checker covers this mechanically, so look for things it can't see: behaviour described in prose that no requirement asks for.
 - No slice decides something for another solution: a requirement from one slice doesn't quietly narrow what another slice relies on.
-- A fake built from the contract alone could stand in for the component in its callers' tests.
+- A fake built from the contract alone could stand in for the component in its callers' tests. For a UI, which nothing calls: someone with a browser and only the contract could try every state and action and say whether each is right. Every screen can be reached, one whose data can be empty says what it then shows, and nothing says how it looks.
 
 **Code mode** (after a build), against the approved contract:
 
@@ -29,6 +29,7 @@ You must not be the session that wrote the contract or the code. If you were, sa
 - **Every kind:** the code does nothing a caller could notice that the contract doesn't say, such as a feature, option, limit or error added straight to the code. Report it as a spec finding if the behaviour looks wanted, or a code finding if it doesn't.
 - **Library:** every export behaves as its declaration and doc comment say, including errors and the behaviour the types don't show. Nothing is exported that the contract doesn't declare.
 - **Script:** arguments, environment, reads, writes and exit codes match `spec/cli.md`.
+- **UI:** in a real browser, every screen, state, action, failure and rule in `spec/ui.yaml` does what it says, as [references/ui.md](references/ui.md) says. Reading the diff doesn't count as checking it. Its code carries `@spec(...)` markers, as [references/markers.md](references/markers.md) says. Read both and make every check in them.
 - **Skill:** its outputs match their format references, and its calls and promises match `spec/contract.md`.
 
 ## Report
@@ -41,7 +42,7 @@ Write every finding to `review/findings.yaml` in the package root, in the format
 
 Start fresh every run: don't read an earlier `review/findings.yaml`, `review/answers.yaml` or `review/findings-attention.json`, so none of them sways you. Don't rate the findings or fix any: both come after you, and are other agents' work. Never quote a file in a finding, and never put case text in one.
 
-Then reply with one line per finding, in the same order, or "none" and nothing else. The person's attention is the scarce thing.
+Then reply with one line per finding, in the same order, or "none" and nothing else, unless something in a UI couldn't be tried: then say what, and why. The person's attention is the scarce thing.
 
 ## Later
 

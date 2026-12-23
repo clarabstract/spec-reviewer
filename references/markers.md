@@ -1,6 +1,6 @@
-# Checking a service's markers
+# Checking markers
 
-For code mode on a component of kind `service`. Its handlers and its SQL name the contract items they implement with a `@spec(...)` marker, so anyone can go from an item to what implements it and back. The same rules hold for both.
+For code mode on a component of kind `service` or `ui`. A service's handlers and SQL, and a UI's code, name the contract items they implement with a `@spec(...)` marker, so anyone can go from an item to what implements it and back. The same rules hold for all of it.
 
 A marker sits in a comment on the line above what it's about, or at the end of its line. A doc comment does. One comment can hold several:
 
@@ -25,7 +25,19 @@ CREATE TABLE booking (
 );
 ```
 
-## What carries one
+In JSX, a marker above an element is a comment in braces:
+
+```tsx
+/** @spec(ui.screens.room-day) */
+export function RoomDay() {
+  // @spec(ui.screens.room-day.actions.remove-room)
+  const [removeRoom] = useMutation(REMOVE_ROOM);
+  ...
+      {/* @spec(ui.screens.room-day.states.empty) */}
+      {bookings.length === 0 && <p>Free all day</p>}
+```
+
+## What carries one in a service
 
 In the handlers, and any code they call:
 
@@ -52,19 +64,31 @@ In the migrations:
 
 Nothing else needs one. A rule is marked in each place that enforces it: one the database alone enforces has its marker in the migration and none in a handler. A query inside a handler is marked in the code's own comments, not inside the SQL string.
 
+## What carries one in a UI
+
+| What | Marker |
+| --- | --- |
+| The component that is the screen, or its route when several share a component | `ui.screens.<screen>` |
+| The code that shows something | `ui.screens.<screen>.shows.<name>` |
+| The code that shows a state | `ui.screens.<screen>.states.<state>` |
+| The code that carries out an action, such as its submit handler or form action | `ui.screens.<screen>.actions.<action>` |
+| The code that makes a rule true | `ui.screens.<screen>.rules.<rule>` or `ui.everywhere.<rule>` |
+
+A marker is on the code that does it, not only on the button that starts it. A component several screens share carries a marker for each screen's item it implements, unless each screen passes in its own part: then that part has the marker. Tests and stories need none, and a marker there doesn't count.
+
 ## How to check
 
 A marker says where to look. It's the author's claim, not evidence: check what's under it against the item's own text. And find the code and SQL yourself: a missing marker never excuses you from another check.
 
 Run these in the package root, with the [`spec-links`](https://github.com/clarabstract/spec-links) command (v0.3 or later). Without an install, `npx --yes github:clarabstract/spec-links#v0.3` stands in for it:
 
-- `spec-links annotations src migrations` (the folders the code and SQL are in) lists each marked line with the items it claims.
+- `spec-links annotations src migrations` (the folders the code and SQL are in; a UI has no `migrations`, there or below) lists each marked line with the items it claims.
 - `spec-links references <item> --in src --in migrations` lists where one item is claimed. It lists claims on anything inside the item too, so read the reference on each line: `entities.booking.rules.valid-slot` doesn't mark the table.
-- `spec-links coverage --in src --in migrations --requirements entities` prints a `dangling` line for each marker that names nothing. Ignore its `uncovered` lines and its count, which list every field of the entity specs.
+- `spec-links coverage --in src --in migrations --requirements entities` prints a `dangling` line for each marker that names nothing. For a UI, it's `--requirements ui`. Ignore its `uncovered` lines and its count, which list every field of the specs.
 
 A claim that `references` or `coverage` lists and `annotations` doesn't is inside a string, not a comment. Count it as a missing marker.
 
-Go through the contract, not only the markers: for every operation, transition, rule, identity, definition and `calculated` property, something claims it, except an identity with `judgement`, which nothing enforces, and an item that only a migration from before this build implements. When nothing does, first find out whether it's implemented at all. If it isn't, that's a finding of its own, as harmful as the gap is, unless another finding already says so.
+Go through the contract, not only the markers. For a UI, something claims every item: each screen, thing shown, state, action and rule. For a service, for every operation, transition, rule, identity, definition and `calculated` property, something claims it, except an identity with `judgement`, which nothing enforces, and an item that only a migration from before this build implements. When nothing does, first find out whether it's implemented at all. If it isn't, that's a finding of its own, as harmful as the gap is, unless another finding already says so.
 
 ## What to report
 
