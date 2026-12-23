@@ -14,40 +14,7 @@ The framework's `idempotency_key` table isn't in the contract, and the deploymen
 
 ## Markers
 
-SQL names the contract item it implements with the same `@spec(...)` marker as everything else, in a comment on the line above the statement, column or constraint, or at the end of its line:
-
-```sql
--- @spec(entities.booking)
-CREATE TABLE booking (
-  ...
-  -- @spec(entities.booking.rules.valid-slot)
-  CONSTRAINT booking_valid_slot
-    CHECK (end_at > start_at AND end_at <= start_at + interval '1 day')
-);
-```
-
-These carry one, in the place that implements them:
-
-| What | Marker |
-| --- | --- |
-| An entity's table | `entities.<entity>` |
-| The unique constraint or index for its identity | `entities.<entity>.identity` |
-| A constraint, trigger or domain that enforces a rule | `entities.<entity>.rules.<rule>`, `scalars.<scalar>.rules.<rule>` or `value-types.<value-type>.rules.<rule>` |
-| The allowed values of a lifecycle | `entities.<entity>.lifecycles.<lifecycle>` |
-| The allowed values of a `one-of` property | `entities.<entity>.properties.<property>` |
-| In a later migration, a statement that changes or drops one of these | The item it's changed for, or if the contract no longer has it, the nearest item above it that's still there |
-
-Other columns, keys and policies need no marker of their own: the table's covers them.
-
-A marker says where to look. It's the author's claim, not evidence: check the SQL under it against the item's own text. And find the SQL yourself: a missing marker never excuses you from a check below.
-
-Run these in the package root, with the [`spec-links`](https://github.com/clarabstract/spec-links) command (v0.3 or later). Without an install, `npx --yes github:clarabstract/spec-links#v0.3` stands in for it:
-
-- `spec-links annotations migrations` lists each marked statement, column or constraint with the items it claims.
-- `spec-links references <item> --in migrations` lists where one item is claimed. It lists claims on anything inside the item too, so read the reference on each line: `entities.booking.rules.valid-slot` doesn't mark the table.
-- `spec-links coverage` prints a `dangling` line for each marker that names nothing. Its other lines are about requirements, not this. It needs a slice in `spec/plan/`, and exits 2 without one.
-
-Report a dangling marker, and SQL in the table above with no marker, as one `low` finding for the whole package that cites each place. A marker that dangles counts once, as dangling. **A migration from before this build is never at fault for a missing or dangling marker:** it can't be edited, not even its comments, so leave it out.
+SQL carries `@spec(...)` markers like the handlers do: [markers.md](markers.md) says which, and how to check them. A marker is the author's claim, not evidence, so check the SQL under it against the item's own text.
 
 ## The schema
 
@@ -84,4 +51,4 @@ How long a migration locks a live table is a linter's job, not this review's.
 
 ## In a finding
 
-Cite the SQL by `path:line`, and the handler as well when the two disagree. `breaks` names the contract item: `entities.booking.rules.no-overlap`, or the nearest item there is. That's the entity for tenancy, framework columns and anything extra on its table, and the entity the first cited place belongs to for markers and for a migration that breaks a deploy rule. SQL that's wrong is `kind: code`. If the contract can't be stored as written, or two of its items can't both hold, it's one finding of `kind: spec`, with no second one against the SQL.
+Cite the SQL by `path:line`, and the handler as well when the two disagree. `breaks` names the contract item: `entities.booking.rules.no-overlap`, or the nearest item there is. That's the entity for tenancy, framework columns and anything extra on its table, and the entity the first cited place belongs to for a migration that breaks a deploy rule. SQL that's wrong is `kind: code`. If the contract can't be stored as written, or two of its items can't both hold, it's one finding of `kind: spec`, with no second one against the SQL.

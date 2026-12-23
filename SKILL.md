@@ -25,7 +25,7 @@ You must not be the session that wrote the contract or the code. If you were, sa
 
 **Code mode** (after a build), against the approved contract:
 
-- **Service:** every operation enforces its `@allow` roles, has the `@effect` it declares, raises its declared errors and only those, and keeps its entities' rules. Lifecycle transitions happen only as declared. Sensitivity and tenancy are honoured. Its SQL schema and migrations store and enforce what the entity specs say, and carry `@spec(...)` markers that name what they implement: read [references/sql.md](references/sql.md) and make every check in it.
+- **Service:** every operation enforces its `@allow` roles, has the `@effect` it declares, raises its declared errors and only those, and keeps its entities' rules. Lifecycle transitions happen only as declared. Sensitivity and tenancy are honoured. Its SQL schema and migrations store and enforce what the entity specs say, as [references/sql.md](references/sql.md) says. Handlers and SQL carry `@spec(...)` markers that name what they implement, as [references/markers.md](references/markers.md) says. Read both and make every check in them.
 - **Library:** every export behaves as its declaration and doc comment say, including errors and the behaviour the types don't show. Nothing is exported that the contract doesn't declare.
 - **Script:** arguments, environment, reads, writes and exit codes match `spec/cli.md`.
 - **Skill:** its outputs match their format references, and its calls and promises match `spec/contract.md`.
