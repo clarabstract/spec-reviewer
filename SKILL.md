@@ -1,6 +1,6 @@
 ---
 name: spec-reviewer
-description: Independently reviews one component against its spec. In spec mode, checks a drafted contract against the slices it must serve before the person approves it; in code mode, checks a built component against its approved contract. Reports findings only. Use when asked to review a spec or contract, check that an implementation follows its spec, or "run spec-reviewer".
+description: Independently reviews one component against its spec. In spec mode, checks a drafted contract against the slices it must serve before the person approves it; in code mode, checks a built component, a service's SQL schema and migrations included, against its approved contract. Reports findings only. Use when asked to review a spec or contract, check that an implementation follows its spec, or "run spec-reviewer".
 ---
 
 # spec-reviewer
@@ -25,7 +25,7 @@ You must not be the session that wrote the contract or the code. If you were, sa
 
 **Code mode** (after a build), against the approved contract:
 
-- **Service:** every operation enforces its `@allow` roles, has the `@effect` it declares, raises its declared errors and only those, and keeps its entities' rules. Lifecycle transitions happen only as declared. Sensitivity and tenancy are honoured.
+- **Service:** every operation enforces its `@allow` roles, has the `@effect` it declares, raises its declared errors and only those, and keeps its entities' rules. Lifecycle transitions happen only as declared. Sensitivity and tenancy are honoured. Its SQL schema and migrations store and enforce what the entity specs say, and carry `@spec(...)` markers that name what they implement: read [references/sql.md](references/sql.md) and make every check in it.
 - **Library:** every export behaves as its declaration and doc comment say, including errors and the behaviour the types don't show. Nothing is exported that the contract doesn't declare.
 - **Script:** arguments, environment, reads, writes and exit codes match `spec/cli.md`.
 - **Skill:** its outputs match their format references, and its calls and promises match `spec/contract.md`.
