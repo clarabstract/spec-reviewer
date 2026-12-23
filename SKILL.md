@@ -19,13 +19,14 @@ You must not be the session that wrote the contract or the code. If you were, sa
 
 - Every capability in every incoming connection's `uses`, in every slice, exists in the contract.
 - Nothing contradicts any slice's `does-not`, or the no-gos in its `plan-context.yaml` (in `solution-spec.yaml` in an older slice). If there's no `plan-context.yaml` and the slice isn't an older one, say you couldn't check the no-gos.
-- Nothing in the contract serves no requirement. The checker covers this mechanically, so look for things it can't see: behaviour described in prose that no requirement asks for.
+- Nothing in the contract serves no requirement, except what the person asked for directly in a change to an existing contract. That has an empty `serves` or no `@spec`, the checker notes it and the person approves it, so it isn't a finding by itself. The checker covers this mechanically, so look for things it can't see: behaviour described in prose that no requirement asks for.
 - No slice decides something for another solution: a requirement from one slice doesn't quietly narrow what another slice relies on.
 - A fake built from the contract alone could stand in for the component in its callers' tests.
 
 **Code mode** (after a build), against the approved contract:
 
 - **Service:** every operation enforces its `@allow` roles, has the `@effect` it declares, raises its declared errors and only those, and keeps its entities' rules. Lifecycle transitions happen only as declared. Sensitivity and tenancy are honoured. Its SQL schema and migrations store and enforce what the entity specs say, as [references/sql.md](references/sql.md) says. Handlers and SQL carry `@spec(...)` markers that name what they implement, as [references/markers.md](references/markers.md) says. Read both and make every check in them.
+- **Every kind:** the code does nothing a caller could notice that the contract doesn't say, such as a feature, option, limit or error added straight to the code. Report it as a spec finding if the behaviour looks wanted, or a code finding if it doesn't.
 - **Library:** every export behaves as its declaration and doc comment say, including errors and the behaviour the types don't show. Nothing is exported that the contract doesn't declare.
 - **Script:** arguments, environment, reads, writes and exit codes match `spec/cli.md`.
 - **Skill:** its outputs match their format references, and its calls and promises match `spec/contract.md`.
