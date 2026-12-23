@@ -1,6 +1,6 @@
 # Checking a UI
 
-For code mode on a component of kind `ui`. The contract is `spec/ui.yaml`: screens, what each shows, its states, actions and rules, in the format its first line links to. **Drive it in a real browser and try every one.** Reading the code comes second: it finds the markers and explains what the browser showed, and it's never the reason to pass something.
+For a component of kind `ui`. [Everyday tasks](#everyday-tasks) is for both modes, and the rest is for code mode. The contract is `spec/ui.yaml`: screens, what each shows, its states, actions and rules, in the format its first line links to. **Drive it in a real browser and try every one.** Reading the code comes second: it finds the markers and explains what the browser showed, and it's never the reason to pass something.
 
 ## Run it
 
@@ -26,6 +26,32 @@ Go through the contract item by item, and keep a list of what you tried and what
 Try it at a phone's width and a desktop's. Looks aren't in the contract: how something is laid out, styled or worded is never a finding. Something that can't be read, reached or used at one of those widths is.
 
 Then look in the code for what the browser can't show: a screen, route or action the contract doesn't have, a business rule the service should enforce, and a call the contract doesn't name.
+
+## Everyday tasks
+
+In both modes, after checking the contract item by item. A contract can match its slices in every line and still describe a page that surprises the people using it, so this pass asks what they'd expect, not what the plan says.
+
+For each kind of thing the UI deals with, walk through the tasks below that it offers, start to finish, as someone who has used pages like it but hasn't read the contract. In spec mode, follow the contract's words and work out what the person has in front of them at each step. In code mode, do it in the browser.
+
+- **Find and open one:** they can tell which record is which, and that they opened the right one.
+- **Add one:** they can see what's needed, and afterwards that it was added.
+- **Edit one:** the form opens with the record's current values, not empty or with only its ID. Saving changes only what they changed, and the new values show afterwards.
+- **Delete one:** they can see which one it is and what goes with it, they get a chance to stop first or to take it back, and afterwards it's gone from every list.
+- **Change their mind:** cancelling, or closing a form, changes nothing.
+- **Go back and reload:** back leads to where they came from, and reloading or sharing a screen that has a `url` shows the same record and view. A screen without a `url`, and what was typed but not saved, needn't survive.
+- **Retry:** after a failure they can try again without typing everything again, and can tell whether the first try went through.
+
+Do the same for whatever else people would do there every day. The list is where to start, not the limit.
+
+**A step that differs from what people would expect is a finding, even when the contract matches the plan.** So is one the contract leaves open, but only when what it does say leads a builder to the wrong thing, such as an edit screen with no `from` for the record's current values. Silence on what a builder would do the expected way anyway, such as cancel changing nothing, isn't a finding. Say in `text` what the person would expect and what they'd get instead. `breaks` is the action, state or screen where it happens, or the requirement when a slice asks for it.
+
+- **Spec,** when the contract says it, or its silence leads there, in code mode too.
+- **Plan,** when a slice asks for it, or when no operation in the callee's contract gives what the screen would need, such as a record's current values. Name the solution.
+- **Code,** when the contract has it right, or says nothing, and the UI doesn't.
+
+It's `high` when they could lose or change something without meaning to, or can't finish the task. Otherwise it's `medium` or `low`.
+
+It isn't a finding that a task, or an extra such as undo, search or sorting, isn't there, unless one that is there can't be finished without it. Nor is how it looks or is worded, or another way of doing a task that works: report only what would stop most people or make them get it wrong. What a contract says in order to meet these expectations isn't behaviour no requirement asks for.
 
 ## Markers
 
