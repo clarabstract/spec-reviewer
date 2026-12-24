@@ -1,6 +1,6 @@
 ---
 name: spec-reviewer
-description: Independently reviews one component against its spec. In spec mode, checks a drafted contract against the slices it must serve before the person approves it; in code mode, checks a built component against its approved contract, a service's SQL schema and migrations included, and a UI by driving it in a real browser. Reports findings only. Use when asked to review a spec or contract, check that an implementation follows its spec, or "run spec-reviewer".
+description: Independently reviews one component against its spec. In spec mode, checks a drafted contract against the slices it must serve before the person approves it; in code mode, checks a built component against its approved contract, a service's SQL schema and migrations included, and a UI by driving it in a real browser, with a UX designer's eye as well. Reports findings only. Use when asked to review a spec or contract, check that an implementation follows its spec, or "run spec-reviewer".
 ---
 
 # spec-reviewer
@@ -29,7 +29,7 @@ You must not be the session that wrote the contract or the code. If you were, sa
 - **Every kind:** the code does nothing a caller could notice that the contract doesn't say, such as a feature, option, limit or error added straight to the code. Report it as a spec finding if the behaviour looks wanted, or a code finding if it doesn't.
 - **Library:** every export behaves as its declaration and doc comment say, including errors and the behaviour the types don't show. Nothing is exported that the contract doesn't declare.
 - **Script:** arguments, environment, reads, writes and exit codes match `spec/cli.md`.
-- **UI:** in a real browser, every screen, state, action, failure and rule in `spec/ui.yaml` does what it says, as [references/ui.md](references/ui.md) says. Reading the diff doesn't count as checking it. Then make the everyday tasks pass there: can a person see, read, reach and do everything without surprise, at several widths and with long, awkward data? Report what fails that, even where the UI does just what the contract says: that's a spec finding. Its code carries `@spec(...)` markers, as [references/markers.md](references/markers.md) says. Read both and make every check in them.
+- **UI:** in a real browser, every screen, state, action, failure and rule in `spec/ui.yaml` does what it says, as [references/ui.md](references/ui.md) says. Reading the diff doesn't count as checking it. Then make the everyday tasks pass there: can a person see, read, reach and do everything without surprise, at several widths and with long, awkward data? Report what fails that, even where the UI does just what the contract says: that's a spec finding. Then make the [UX designer's pass](references/ui.md#ux-designer), on every built UI. The UI's code carries `@spec(...)` markers, as [references/markers.md](references/markers.md) says. Read both and make every check in them.
 - **Skill:** its outputs match their format references, and its calls and promises match `spec/contract.md`.
 
 ## Report
@@ -42,7 +42,7 @@ Write every finding to `review/findings.yaml` in the package root, in the format
 
 Start fresh every run: don't read an earlier `review/findings.yaml`, `review/answers.yaml` or `review/findings-attention.json`, so none of them sways you. Don't rate the findings or fix any: both come after you, and are other agents' work. Never quote a file in a finding, and never put case text in one.
 
-Then reply with one line per finding, in the same order, or "none" and nothing else. A UI is the exception: its reply always ends with the **Everyday tasks** section [references/ui.md](references/ui.md#everyday-tasks) describes, and says what couldn't be tried, and why. The person's attention is the scarce thing.
+Then reply with one line per finding, in the same order, or "none" and nothing else. A UI is the exception: its reply always ends with the **Everyday tasks** section and, in code mode, the **UX designer** section, both described in [references/ui.md](references/ui.md), and says what couldn't be tried, and why. The person's attention is the scarce thing.
 
 ## Later
 

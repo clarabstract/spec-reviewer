@@ -1,6 +1,6 @@
 # Checking a UI
 
-For a component of kind `ui`. [Everyday tasks](#everyday-tasks) is for both modes, and the rest is for code mode. The contract is `spec/ui.yaml`: screens, what each shows, its states, actions and rules, in the format its first line links to. **Drive it in a real browser and try every one.** Reading the code comes second: it finds the markers and explains what the browser showed, and it's never the reason to pass something.
+For a component of kind `ui`. [Everyday tasks](#everyday-tasks) is for both modes, and the rest is for code mode, [the UX designer's pass](#ux-designer) included. The contract is `spec/ui.yaml`: screens, what each shows, its states, actions and rules, in the format its first line links to. **Drive it in a real browser and try every one.** Reading the code comes second: it finds the markers and explains what the browser showed, and it's never the reason to pass something.
 
 ## Run it
 
@@ -23,7 +23,7 @@ Go through the contract item by item, and keep a list of what you tried and what
 - **Keyboard and names:** do every action with the keyboard alone, and find every control by its role and name. One you can't reach or name is a finding, `medium` or lower, that breaks the action.
 - **Console:** an uncaught error or a failed request the contract doesn't account for is a finding.
 
-Try it at a phone's width and a desktop's. Looks aren't in the contract: how something is laid out, styled or worded is never a finding. Something that can't be read, reached or used at one of those widths is.
+Try it at a phone's width and a desktop's. Looks aren't in the contract, so how something is laid out, styled or worded isn't a finding here: [the UX designer's pass](#ux-designer) says when it is one. Something that can't be read, reached or used at one of those widths is.
 
 Then look in the code for what the browser can't show: a screen, route or action the contract doesn't have, a business rule the service should enforce, and a call the contract doesn't name.
 
@@ -43,7 +43,21 @@ Report it in its own section of your reply, headed **Everyday tasks**, every tim
 
 It's `high` when they could lose or change something without meaning to, or can't finish the task. Otherwise it's `medium` or `low`.
 
-It isn't a finding that a task, or an extra such as undo, search or sorting, isn't there, unless one that is there can't be finished without it. Nor is a matter of taste, such as how it looks or is worded, or another way of doing a task that works: report only what would stop most people or make them get it wrong. Anything cut off or out of reach does, so it's never a matter of taste. What a contract says in order to meet these expectations isn't behaviour no requirement asks for.
+It isn't a finding that a task, or an extra such as undo, search or sorting, isn't there, unless one that is there can't be finished without it. Nor is how it looks or is worded, which is for [the UX designer's pass](#ux-designer), or another way of doing a task that works: report only what would stop most people or make them get it wrong. Anything cut off or out of reach does, so it's a finding here, not a matter of looks. What a contract says in order to meet these expectations isn't behaviour no requirement asks for.
+
+## UX designer
+
+In code mode, for every built UI, after the everyday tasks and in the same browser. Put the contract aside and look at each screen as an experienced UX designer would, at a phone's width and a desktop's, with everyday data and in its empty, loading and error states. The question is: **is this page clear and well laid out for the people who use it?** For example, the main action on a screen should stand out from the ones beside it, and things that belong together should look like it.
+
+Judge layout, hierarchy, consistency and clarity, wording included, and not taste. Report only what most designers would call a problem, not everything that could be better: `text` says what a person would miss, misread or be slowed down by. "I'd have used another colour" isn't a finding. Nor is a feature the page doesn't have, or a problem you've already reported. `breaks` is the screen, or the item on it.
+
+- **Code,** when the UI could put it right within the contract, which is most of them.
+- **Spec,** when the contract asks for what causes it, such as the order it shows things in.
+- **Plan,** when a slice asks for it. Name the solution.
+
+It's `high` only when most people would do the wrong thing or give up. Otherwise it's `medium` or `low`.
+
+Report it in its own section of your reply, headed **UX designer**, every time, after **Everyday tasks**: the screens, states and widths you looked at, then one line per problem with the finding's id, or "no problems". The review isn't finished without it.
 
 ## Markers
 
