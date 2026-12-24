@@ -32,6 +32,16 @@ You must not be the session that wrote the contract or the code. If you were, sa
 - **UI:** in a real browser, every screen, state, action, failure and rule in `spec/ui.yaml` does what it says, as [references/ui.md](references/ui.md) says. Reading the diff doesn't count as checking it. Then make the everyday tasks pass there: can a person see, read, reach and do everything without surprise, at several widths and with long, awkward data? Report what fails that, even where the UI does just what the contract says: that's a spec finding. Then make the [UX designer's pass](references/ui.md#ux-designer), on every built UI. The UI's code carries `@spec(...)` markers, as [references/markers.md](references/markers.md) says. Read both and make every check in them.
 - **Skill:** its outputs match their format references, and its calls and promises match `spec/contract.md`.
 
+## A follow-up review
+
+The first review of a contract or a build reads all of it. When the brief says this is a follow-up, and names the commit the last review read or the items that changed since, review only the change: what it touches, and whatever relies on what it touches. The goal is to catch a fix that is wrong, incomplete, or breaks something that used to work, without going over everything else again. If a fix changed how a booking is cancelled, read that, the operations and tables that share its rule, and what a caller now gets back. Leave the paging nobody touched.
+
+- Say in the file that it's a follow-up: `reviewed.since` with the commit, or `reviewed.items` with the list.
+- With a commit, start from `git diff <commit>`, uncommitted changes included. With a list of items, it's where to start and not the limit: follow what refers to them.
+- Report only what the change causes or leaves broken. Something serious you happen to see elsewhere, such as a way in or lost data, is still a finding.
+- If you can't tell what changed, say so and review all of it.
+- For a UI, drive the screens and tasks the change reaches, and make the UX designer's pass on those only.
+
 ## Report
 
 Write every finding to `review/findings.yaml` in the package root, in the format in [docs/findings-format.md](docs/findings-format.md). Replace the file whole on each run, and write it even when there's nothing to report (`findings: []`). Each finding says what's wrong, cites `path:line`, and names the contract item or requirement it breaks by reference. Rank them by how much harm they'd do. Say which of three kinds each is:
