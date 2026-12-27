@@ -6,7 +6,7 @@ spec-reviewer writes every finding of one review to one YAML file, so the [revie
 
 ## Where it lives
 
-`review/findings.yaml` in the package root, beside `review/answers.yaml` and spec-component's `review/provenance.yaml`. It is a working file: gitignored, like the answers, and replaced whole by each review run (spec-component's `scripts/commit-records.mjs` adds the ignore lines to a package that lacks them). A file that can't be read whole (not YAML, no `findings` list, a finding with no text or kind, a bad, missing or repeated `id`) stops everything: nothing in it goes ahead until it's put right. A run with no findings still writes the file, with `findings: []`, so the viewer can tell "reviewed, nothing found" from "not reviewed".
+`review/findings.yaml` in the package root, beside `review/answers.yaml` and spec-component's `review/provenance.yaml`. It is a working file: gitignored, like the answers, and replaced whole by each review run (spec-component's `scripts/commit-records.mjs` adds the ignore lines to a package that lacks them). A file that can't be read whole (not YAML, no `findings` list, a finding with no text or kind, a bad, missing or repeated `id`) stops everything: nothing in it goes ahead until it's put right. A run with no findings still writes the file, with `findings: []`, so the viewer can tell "reviewed, nothing found" from "not reviewed". What the run couldn't check is in `not-checked`, never left for the reader to guess.
 
 It is not `findings/`. That folder blocks spec-component and the checker while it holds anything, so a finding nobody has looked at yet must not land there. A plan finding reaches `findings/` only once it's agreed: by the reviewer, or by being rated Skip (see [After the review](#after-the-review)).
 
@@ -15,13 +15,14 @@ It is not `findings/`. That folder blocks spec-component and the checker while i
 [examples/findings.yaml](examples/findings.yaml), a code-mode review of spec-component's `room-booking-service` example (two of its four findings):
 
 ```yaml
-format: https://github.com/clarabstract/spec-reviewer/blob/main/docs/findings-format.md
+format: https://github.com/clarabstract/spec-reviewer/blob/v0.1/docs/findings-format.md
 package: room-booking-service
 mode: code
 reviewed:
   commit: 4e1c9a7
   dirty: false
   date: 2026-12-04
+not-checked: []
 findings:
   - id: confirm-cancelled
     kind: code
@@ -53,15 +54,40 @@ Same layout rules as spec-component's YAML files: `format` first, lines within 7
 
 | Field | Required | Holds |
 | --- | --- | --- |
-| `format` | Yes | This document's URL |
-| `package` | Yes | The package's `name` from its `package.json` |
+| `format` | Yes | This document's URL, at the tag the file was written for. A file from before the first tag links to `main` |
+| `package` | Yes | The package's `name` from its `package.json`. Without one, the `name` in a skill's `SKILL.md`, and otherwise the component's key in its slice |
 | `mode` | Yes | `spec` (a drafted contract) or `code` (a build against its approved contract), as in SKILL.md |
-| `reviewed.commit` | Yes | The commit the review read, short hash |
-| `reviewed.dirty` | Yes | `true` when uncommitted changes were read as well |
+| `reviewed.commit` | When there is one | The commit the review read, short hash. Left out when the folder isn't in git or has no commit yet |
+| `reviewed.dirty` | Yes | `true` when uncommitted changes were read as well, and always without a commit |
 | `reviewed.date` | Yes | The day of the run |
-| `reviewed.since` | For a follow-up review of a commit | The commit the last review read. What didn't change since wasn't reviewed again, so `findings: []` says only that the change is fine |
-| `reviewed.items` | For a follow-up review of listed items | The same, when there was no commit to compare with: the references the brief gave |
+| `reviewed.since` | Only for a follow-up review of a commit | The commit the last review read. What didn't change since wasn't reviewed again, so `findings: []` says only that the change is fine |
+| `reviewed.items` | Only for a follow-up review of listed items | The same, when there was no commit to compare with: the references the brief gave. A review that covered everything has neither field, whatever it was asked for |
+| `not-checked` | Yes | What the review should have checked and couldn't ([below](#what-wasnt-checked)), `[]` when there is nothing. A file from before this field lacks it, which says nothing either way |
 | `findings` | Yes | The findings, most harmful first. The order is the ranking; `severity` only groups them |
+
+## What wasn't checked
+
+A review is unfinished while `not-checked` lists anything, with or without findings, so whoever needs a finished review waits. Each entry has:
+
+| Field | Required | Holds |
+| --- | --- | --- |
+| `what` | Yes | What wasn't checked, in a few words |
+| `on` | No | The contract items or requirements it's about, as a list of [references](#references). Left out when it's about the whole component |
+| `why` | Yes | What stopped it, and what would let it be checked |
+
+```yaml
+not-checked:
+  - what: Whether the contract goes against a no-go of the plan
+    why: >
+      The slice has no plan-context.yaml. Have it copied in again.
+  - what: Whether a second run sends the same reminder again
+    on: [workflow.steps.send-reminder]
+    why: >
+      It relies on the mail system refusing a repeat, and nothing in
+      the package documents that it does.
+```
+
+An entry isn't a finding: nobody rates it, agrees with it or dismisses it. It goes when a later review makes the check. When the component is what stopped the check, such as a program that won't start as its README says, there is a finding as well. An entry never holds what [a finding never holds](#what-a-finding-never-holds).
 
 ## A finding
 
@@ -72,16 +98,21 @@ Same layout rules as spec-component's YAML files: `format` first, lines within 7
 | `severity` | Yes | `high`, `medium` or `low`: how much harm it would do if left |
 | `text` | Yes | What's wrong, in one or two sentences, in the reviewer's own words, starting with what goes wrong for the people or callers it happens to, and how often when that matters. When fixing it costs them something, `suggest` says what. Restricted prose, as in the viewer: backticks and `{references}` only, no HTML, no Markdown beyond that |
 | `cite` | Yes | One or more `path:line` or `path:line-line`, relative to the package root. Never outside the package |
-| `breaks` | Yes | The contract item or requirement it breaks, as one reference (below) |
-| `solution` | For `plan` | The solution whose slice it is about. Must match the name before the colon in `breaks` when `breaks` is a requirement |
+| `breaks` | Yes | The contract item, the requirement or the part of the plan it breaks, as one reference (below) |
+| `solution` | For `plan` | The solution whose slice it is about. Must match the name before the colon in `breaks` when `breaks` is a requirement or a part of the plan |
 | `suggest` | No | A suggested change, one or two sentences. Mostly for `plan` findings, because `findings/` asks for one. spec-reviewer still fixes nothing |
 
 ### References
 
-`breaks` and every `{reference}` in `text` are spec-links references, the one way items are named everywhere else:
+`breaks`, `on` and every `{reference}` in `text` are references, the one way items are named everywhere else:
 
-- A contract item: `entities.booking.rules.no-overlap`, `entities.booking.lifecycles.status.transitions.confirm`, `schema.Mutation.cancelBooking`. For a library, the export name as the contract writes it. For a UI, the item with `ui.` in front: `ui.screens.rooms.actions.remove-room`.
+- A contract item: `entities.booking.rules.no-overlap`, `entities.booking.lifecycles.status.transitions.confirm`, `schema.Mutation.cancelBooking`. For a library, the export name as the contract writes it. For a UI or a workflow, the item with `ui.` or `workflow.` in front: `ui.screens.rooms.actions.remove-room`, `workflow.steps.judge-reply.claude.answers.not-needed`. For a script or a skill, `<section>.<name>`, as its provenance record has it: `exit-codes.2`, `promises.confirms-title`.
 - A requirement of a solution: `room-booking:requirements.book.confirm`. Only the key crosses the plan/package line, never the requirement's cases.
+- A part of the plan, for a `plan` finding that no requirement covers: `room-booking:solution-spec.components.room-booking-service.owns`, or `room-booking:solution-spec.connections.<connection>`.
+
+When a finding is about something no item covers, such as behaviour the contract doesn't have or a README that doesn't say how to start the program, `breaks` is the nearest item, or else the requirement it keeps from being met.
+
+spec-links looks all of these up, except an export of a library and an item of a script or a skill: those are keys, not paths.
 
 These are the same keys `review/provenance.yaml` and the attention-rater use, so a finding can be joined to an item's rating and origin without either file copying the other.
 
