@@ -1,10 +1,11 @@
-format: https://github.com/clarabstract/spec-reviewer/blob/main/docs/findings-format.md
+format: https://github.com/clarabstract/spec-reviewer/blob/v0.1/docs/findings-format.md
 package: room-booking-service
 mode: code
 reviewed:
   commit: 4e1c9a7
   dirty: false
   date: 2026-12-04
+not-checked: []
 findings:
   - id: confirm-cancelled
     kind: code

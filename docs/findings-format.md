@@ -55,7 +55,7 @@ Same layout rules as spec-component's YAML files: `format` first, lines within 7
 | Field | Required | Holds |
 | --- | --- | --- |
 | `format` | Yes | This document's URL, at the tag the file was written for. A file from before the first tag links to `main` |
-| `package` | Yes | The package's `name` from its `package.json`. Without one, the `name` in a skill's `SKILL.md`, and otherwise the component's key in its slice |
+| `package` | Yes | The package's `name` from its `package.json`. Without one, the `name` in a skill's `SKILL.md`, and otherwise the component's key in its slice. For a review of a plan, the solution's name |
 | `mode` | Yes | `spec` (a drafted contract) or `code` (a build against its approved contract), as in SKILL.md |
 | `reviewed.commit` | When there is one | The commit the review read, short hash. Left out when the folder isn't in git or has no commit yet |
 | `reviewed.dirty` | Yes | `true` when uncommitted changes were read as well, and always without a commit |
@@ -65,9 +65,11 @@ Same layout rules as spec-component's YAML files: `format` first, lines within 7
 | `not-checked` | Yes | What the review should have checked and couldn't ([below](#what-wasnt-checked)), `[]` when there is nothing. A file from before this field lacks it, which says nothing either way |
 | `findings` | Yes | The findings, most harmful first. The order is the ranking; `severity` only groups them |
 
+Whoever works on the findings may add fields of its own, to the file or to a finding, and a reader ignores those it doesn't know. Adding one changes the file, so ratings made from it before that no longer count.
+
 ## What wasn't checked
 
-A review is unfinished while `not-checked` lists anything, with or without findings, so whoever needs a finished review waits. Each entry has:
+It lists only what a later review could check. The review is unfinished while it lists anything, with or without findings, so whoever needs a finished review waits. Each entry has:
 
 | Field | Required | Holds |
 | --- | --- | --- |
@@ -80,14 +82,14 @@ not-checked:
   - what: Whether the contract goes against a no-go of the plan
     why: >
       The slice has no plan-context.yaml. Have it copied in again.
-  - what: Whether a second run sends the same reminder again
-    on: [workflow.steps.send-reminder]
+  - what: Whether one start can cancel more than its limit in all
+    on: [workflow.limits.cancelled]
     why: >
-      It relies on the mail system refusing a repeat, and nothing in
-      the package documents that it does.
+      The README doesn't say how a second try is told which start it
+      belongs to. Say it there.
 ```
 
-An entry isn't a finding: nobody rates it, agrees with it or dismisses it. It goes when a later review makes the check. When the component is what stopped the check, such as a program that won't start as its README says, there is a finding as well. An entry never holds what [a finding never holds](#what-a-finding-never-holds).
+An entry isn't a finding: nobody rates it, agrees with it or dismisses it. It goes when a later review makes the check. What no review could check is a finding instead, usually a `low` one, because a finding can be dismissed: a repeat that is safe only because the mail system refuses it, say, when that system's own published documentation doesn't say that it does. When the component is what stopped the check, such as a program that won't start as its README says, there is a finding as well. An entry never holds what [a finding never holds](#what-a-finding-never-holds).
 
 ## A finding
 
