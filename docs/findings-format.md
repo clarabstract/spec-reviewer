@@ -70,7 +70,7 @@ Same layout rules as spec-component's YAML files: `format` first, lines within 7
 | `id` | Yes | Kebab-case, unique in the file, made from what's wrong rather than a counter, so a rerun that finds the same problem tends to give it the same id, and the reviewer's verdict still applies when the text is the same too |
 | `kind` | Yes | `code` (goes back to the build), `spec` (goes back to spec-component) or `plan` (a slice is wrong) |
 | `severity` | Yes | `high`, `medium` or `low`: how much harm it would do if left |
-| `text` | Yes | What's wrong, in one or two sentences, in the reviewer's own words. Restricted prose, as in the viewer: backticks and `{references}` only, no HTML, no Markdown beyond that |
+| `text` | Yes | What's wrong, in one or two sentences, in the reviewer's own words, starting with what goes wrong for the people or callers it happens to, and how often when that matters. When fixing it costs them something, `suggest` says what. Restricted prose, as in the viewer: backticks and `{references}` only, no HTML, no Markdown beyond that |
 | `cite` | Yes | One or more `path:line` or `path:line-line`, relative to the package root. Never outside the package |
 | `breaks` | Yes | The contract item or requirement it breaks, as one reference (below) |
 | `solution` | For `plan` | The solution whose slice it is about. Must match the name before the colon in `breaks` when `breaks` is a requirement |
