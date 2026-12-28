@@ -221,7 +221,8 @@ brings to light is a `spec` finding:
   - it changes nothing else on this computer, such as a schedule, a
     service, the registry or a system setting, and ends no process it
     didn't start
-  - its lock file names everything it installs
+  - its lock file names everything it installs, and so does that of
+    each folder on this computer that it points to
   - the README says how to start it
 
   If one isn't, or reading can't show that it is, the program isn't
@@ -237,12 +238,16 @@ brings to light is a `spec` finding:
   the package's it starts, such as its own stand-ins, gets the same. A
   UI is driven in a browser profile made for the run, never one that
   holds the person's sign-ins. It installs only what the package's
-  lock file names and, for a UI, what drives the browser. No install
-  script runs, except one the program can't start without, which is
-  read first and named in the reply. The package's own stand-ins are
-  first checked against what the contracts say. In the run, web
-  requests that leave this computer are sent to a proxy that isn't
-  there. That stops a mistake, not a program that ignores the proxy.
+  lock file names and, for a UI, what drives the browser. Where a lock
+  file points to another folder on this computer, that folder is
+  copied too, without what git ignores, a plan's test cases or
+  `review/`, and is built from its own lock file. No install or build
+  script of a dependency runs, except those the program can't start
+  without. Each is read first and named in the reply. The package's
+  own stand-ins are first checked against what the contracts say. In
+  the run, web requests that leave this computer are sent to a proxy
+  that isn't there. That stops a mistake, not a program that ignores
+  the proxy.
 
   The rest is trust, and the reply says so. Nothing really blocks the
   network, and the program runs as the person. So something malicious
