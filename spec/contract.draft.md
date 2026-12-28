@@ -149,7 +149,7 @@ What it checks in a contract, in `spec` mode:
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 - `workflow-contract`: every check that the format leaves to a reader
   is made, under "Check by hand" in
-  https://github.com/clarabstract/spec-component/blob/v0.8/references/workflow.md#checks
+  https://github.com/clarabstract/spec-component/blob/v0.9/references/workflow.md#checks
   Among them: each reason why a repeat is safe holds in all three
   cases, text called the person's own really is, `builds-on` and
   `acts-on: nothing` are true, each answer's effects are honest
@@ -248,33 +248,35 @@ What it checks by running a workflow:
   more to change than each limit allows. Each time it does what the
   contract says and ends with that exit code. One it doesn't name
   never ends as a success, and going over a limit never happens. A
-  limit over several tries of one start is tried as the README says
-  a try is told which start it belongs to, and is not checked if it
-  doesn't say. Whether the message arrives is for what runs the
-  workflow.
+  limit is tried over several tries of one start too, which get the
+  same `WORKFLOW_START` and `WORKFLOW_COUNT_FILE`. The program only
+  adds lines to that file. Whether the message arrives is for what
+  runs the workflow.
   @spec(partly: "spec-pipeline:requirements.workflows.failure-noticed")
   @spec(partly: "spec-pipeline:requirements.workflows.big-changes-stop")
-- `workflow-repeats`: two runs are held at each change and released
-  together. A run is cut off at each change, as the request arrives
-  and again once the change is made but not yet answered, and the
-  stand-in also makes a change and then fails. Another run follows
-  each, with only the files the contract lets it write still there,
-  and once after a start that never came. In a run of its own, those
-  files are gone too. What is left is what one full run leaves, but
-  for repeats the contract accepts.
+- `workflow-repeats`: two runs, of different starts, are held at each
+  change and released together. A run is cut off outright at each
+  change, as the request arrives and again once the change is made but
+  not yet answered, and the stand-in also makes a change and then
+  fails. Another run follows each, with only the files the contract
+  lets it write still there, and once after a start that never came.
+  In a run of its own, those files are gone too. What is left is what
+  one full run leaves, but for repeats the contract accepts.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
 - `workflow-leaves-nothing-running`: those cuts stop only the
-  program's own process, some by asking and some outright, also while
-  something it started is running. What is still alive is found by
-  the run's job on Windows, or its process group or control group
-  elsewhere, and by comparing the processes before and after. What
-  the program has another program start for it, such as a task
-  scheduler, is found by reading the code. The program's tree is
-  every process with a live chain of parents back to it when it was
-  stopped. A process outside the tree is a finding, and so is
-  anything left after the program ended by itself or when asked. One
-  in the tree that outlives an outright stop isn't: what runs the
-  workflow ends the whole tree. The reply notes it.
+  program's own process, also while something it started is running.
+  The program is also asked to stop, which on Windows reaches
+  everything that shares its console, so there it can't show what
+  asking the program alone would leave. What is still alive is found
+  by the run's job on Windows, or its process group or control group
+  elsewhere, and by comparing the processes before and after. What the
+  program has another program start for it, such as a task scheduler,
+  is found by reading the code. The program's tree is every process
+  with a live chain of parents back to it when it was stopped. A
+  process outside the tree is a finding, and so is anything left after
+  the program ended by itself or when asked. One in the tree that
+  outlives an outright stop isn't: what runs the workflow ends the
+  whole tree. The reply notes it.
   @spec(partly: "spec-pipeline:requirements.workflows.stops-on-time")
 - `workflow-answers`: the stand-in for Claude gives every answer, one
   off the list, and near misses: a listed word inside other text, two
