@@ -36,7 +36,9 @@ A drafted contract, before the person approves it. Read each draft in place of i
 
 After a build, against the approved contract. The contract isn't reviewed again, but a mistake in it that the build brings to light is a spec finding.
 
-- **Every kind:** the code does nothing a caller or a user could notice that the contract doesn't say, such as an option, limit or error added straight to the code. It's a spec finding if the behaviour looks wanted, a code finding if it doesn't. What the build added or changed carries `@spec(...)` markers, as [references/markers.md](references/markers.md) says.
+**What this build changed** is everything since the commit it started from. When nobody gave you that one, it's the commit that approved this version of the contract: the newest that touched it, in `git log --oneline -- spec ':(exclude)spec/plan'`.
+
+- **Every kind:** the code does nothing a caller or a user could notice that the contract doesn't say, such as an option, limit or error added straight to the code. It's a spec finding if the behaviour looks wanted, a code finding if it doesn't. In every kind but a skill, what the build added or changed carries `@spec(...)` markers, as [references/markers.md](references/markers.md) says.
 - **Service:** every operation enforces its `@allow` roles, has the `@effect` it declares, raises its declared errors and only those, and keeps its entities' rules. Lifecycle transitions happen only as declared. Sensitivity and tenancy are honoured. Its SQL schema and migrations store and enforce what the entity specs say: make every check in [references/sql.md](references/sql.md).
 - **Library:** every export behaves as its declaration and doc comment say, including errors and the behaviour the types don't show. Nothing is exported that the contract doesn't declare.
 - **Script:** arguments, environment, reads, writes and exit codes match `spec/cli.md`.
@@ -54,7 +56,7 @@ The first review reads everything. A later one is a follow-up when you're given 
 - Start from the change since that commit, uncommitted changes included. A list of items is where to start, not the limit: follow what refers to them.
 - Report only what the change causes or leaves broken, and anything serious you happen to see elsewhere.
 - If you can't tell what changed, review everything, leave out both fields, and say so in **Notes**.
-- Run a UI's screens or a workflow's steps that the change reaches.
+- Run only a UI's screens or a workflow's steps that the change reaches, and make the UX designer's pass on those screens only.
 
 ## Report
 

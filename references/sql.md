@@ -10,7 +10,7 @@ A file that describes the schema without being a migration, such as `db/generate
 
 The framework's `idempotency_key` table isn't in the contract, and the deployment creates it. A migration that creates it is a finding.
 
-**Before this build:** a migration is from before this build if it was already in the commit the build started from. The brief gives that commit. Without one, use the commit that approved this version of the contract. Find it from the list of commits alone (`git log --oneline -- spec/entities spec/schema.graphql`), never from what they hold.
+**Before this build:** a migration is from before this build if it was already in the commit the build started from. SKILL.md says [which commit that is](../SKILL.md#code-mode).
 
 ## Markers
 

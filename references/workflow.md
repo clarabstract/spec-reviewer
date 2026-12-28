@@ -1,6 +1,6 @@
 # Checking a workflow
 
-For a component of kind `workflow`. The contract is `spec/workflow.yaml`, in the format its first line links to. Read that format first: it says what each field promises, and this file doesn't repeat it. If the link doesn't open, read `references/workflow.md` in the spec-component skill's folder beside this one, if that copy names the same version, and say so in **Notes**.
+For a component of kind `workflow`. The contract is `spec/workflow.yaml`, in the format its first line links to. Read that format first: it says what each field promises, and this file doesn't repeat it. If the link doesn't open, read `references/workflow.md` in the installed spec-component skill (a `spec-component` folder beside this skill's, or in `~/.claude/skills/`), if its line "This version's link" names the same version, and say so in **Notes**.
 
 ## The contract, in spec mode
 
@@ -25,13 +25,13 @@ Two scripts do the awkward parts. The top of each says how to use it:
 - [`scripts/stand-in.mjs`](../scripts/stand-in.mjs): records requests, holds one as it arrives or once its change is made, makes it fail, and finds a marked value in text, encoded too.
 - [`scripts/run-watched.mjs`](../scripts/run-watched.mjs): starts a program, cuts off its own process and no other, and lists what is still alive.
 
-Write one script that starts from fresh stand-ins each time and prints what changed, what was sent and the exit code. Keep a list of what you tried. One case can stand for others that the same code handles. Any other you didn't try isn't passed: it goes under `not-checked`.
+Write one script that starts from fresh stand-ins each time and prints what changed, what was sent and the exit code. Try cases side by side: those that wait for an answer take long. Keep a list of what you tried. One case can stand for others that the same code handles. Any other you didn't try isn't passed: it goes under `not-checked`.
 
 ### Steps
 
 1. **A normal run,** with data that leads to every branch: each step does what `does` says, when `when` says, and tells and remembers what the contract says. Exit code 0, well within `time-limit.at-most`.
 2. **Each failure:** every `fails` entry and every error an operation declares, then for each thing it calls a server error, garbage, a cut connection and no answer at all. Then a setting, a credential and a file that's missing, but never an address that has a default: the program would go to the real system. It does what the contract says and ends with that exit code. A failure the contract doesn't name never ends as 0.
-3. **Each limit:** exactly at it, then one over. Over it, nothing changes and the exit code is 3, unless the step's `does` says it stops partway. Then the same over two tries of one start, the first cut off halfway: together they never go over, and the second only added lines to the count file. The first one's are all still there, unchanged. Read the code for any other way it writes to that file: a cut in the middle of rewriting it loses the count. Then with the count file missing and unreadable: exit code 1, and nothing done.
+3. **Each limit:** exactly at it, then one over. Over it, nothing changes and the exit code is 3, unless the step's `does` says it stops partway. Then the same over two tries of one start, the first cut off halfway: together they never go over, and the second only added lines to the count file. The first one's are all still there, unchanged. The second can end as over the limit when the first was at it, since each change is counted before it's made: that isn't a finding. Read the code for any other way it writes to the count file: a cut in the middle of rewriting it loses the count. Then with the count file missing and unreadable: exit code 1, and nothing done.
 
 Whether a failure message reaches the person is for what runs the workflow.
 
@@ -40,7 +40,7 @@ Whether a failure message reaches the person is for what runs the workflow.
 What's left has to be what one full run leaves, except where `repeat` says `accepted`, and then no more than it accepts. Compare what the stand-ins hold and every message sent, not only the exit codes.
 
 - **Twice,** one after the other: another try of the same start, then the next start with the same things still there to read.
-- **Twice at once:** two runs of different starts, each with its own count file, since two tries of one start never run at once. Hold both at the same change, then let both go. Do it for each kind of change.
+- **Twice at once:** two runs of different starts, each with its own count file, since two tries of one start never run at once. Hold both at the same change, then let both go, also when the second hasn't come after a few seconds: it may have nothing left to change. Do it for each kind of change.
 - **Cut off at each change,** with `kill()`: once as the request arrives, and once when the change is made but not answered. Then run again, as another try and as the next start.
 - **A change that's made and then fails:** the stand-in makes it and answers with an error.
 - **After a start that never came.**
@@ -50,11 +50,11 @@ What's left has to be what one full run leaves, except where `repeat` says `acce
 
 Every cut is a `kill()`, which ends only the program's own process. Make some while something it started is still running. Look at `left()` after each, and after runs that ended by themselves, the failing ones included.
 
-Then stop it a few times with `ask()`, and look again. On Windows that also reaches everything that shares the program's console, its children as a rule, so it shows only what outlives the request, never what asking the program alone would leave. It never stands in for a cut.
+Then stop it a few times with `ask()`, and look again. On Windows that also reaches everything that shares the program's console, its children as a rule, so it shows only what outlives the request, never what asking the program alone would leave. It never stands in for a cut. When `running` is still true, the program ignored the request and the lists say nothing yet: `kill()` it and look again. That isn't a finding by itself, since what runs the workflow then stops it outright.
 
 - Anything under `outside` is a finding, and so is anything left after the program ended by itself or when asked: a run past its time limit would leave it behind. It's `medium`, or `high` when what's left goes on changing things or holds a credential.
 - `tree` after a `kill()` isn't one: what runs the workflow ends the whole tree. Say it in **Notes**.
-- `elsewhere` can be anyone's: compare its command lines with what the code starts.
+- `elsewhere` can be anyone's: compare its command lines with what the code starts. One that isn't the program's may hold a real password, so never print or repeat it. On a busy computer there are many: look again some seconds later, and most are gone.
 
 Then read the code for what it has another program start, such as a task scheduler, a service or a container: no list shows whose that is.
 

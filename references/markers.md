@@ -2,7 +2,7 @@
 
 For code mode. Code says in `@spec(...)` markers what it carries out, so anyone can go from an item to what implements it and back. In a service, its SQL, a UI and a workflow that is the contract's item. In a library and a script it's the requirement.
 
-**Only what this build added or changed needs them.** Older code of any kind doesn't, handlers and migrations included: what was already there in the commit the build started from ([sql.md](sql.md#what-counts) says which that is when nobody gave it).
+**Only what this build added or changed needs them.** Where it changed part of a handler, that's the items the changed lines carry out. Older code of any kind doesn't, handlers and migrations included: what was already there in [the commit the build started from](../SKILL.md#code-mode).
 
 A marker sits in a comment on the line above what it's about, or at the end of its line. A doc comment does. One comment can hold several:
 
@@ -99,7 +99,7 @@ Run these in the package root, with the [`spec-links`](https://github.com/clarab
 
 - `spec-links annotations src migrations` (the folders the code and SQL are in; only a service has `migrations`, there or below) lists each marked line with the items it claims.
 - `spec-links references <item> --in src --in migrations` lists where one item is claimed. It lists claims on anything inside the item too, so read the reference on each line: `entities.booking.rules.valid-slot` doesn't mark the table.
-- `spec-links coverage --in src --in migrations --requirements entities` prints a `dangling` line for each marker that names nothing. For a UI it's `--requirements ui`, and for a workflow `--requirements workflow`. For a library or a script leave `--requirements` out. Ignore its `uncovered` lines and its count, which list every field of the specs.
+- `spec-links coverage --in src --in migrations --requirements entities` prints a `dangling` line for each marker that names nothing. For a UI it's `--requirements ui`, and for a workflow `--requirements workflow`. For a library or a script it's `--slices spec/plan` instead. Ignore its `uncovered` lines and its count, which list every field of the specs.
 
 A claim that `references` or `coverage` lists and `annotations` doesn't is inside a string, not a comment. Count it as a missing marker.
 
@@ -109,4 +109,4 @@ Go through the contract, not only the markers. Something claims every item in th
 
 Missing and dangling markers are one `low` finding of `kind: code` for the whole package, which cites each place. A marker that dangles counts once, as dangling. `breaks` is the item the first cited place implements. A marker on code that doesn't do what the item says isn't a marker problem: report what the code gets wrong.
 
-**Code and migrations from before this build are never at fault for a missing or dangling marker.** Leave them out.
+**Code from before this build is never at fault for a missing marker,** but one in it that names nothing counts: the contract may have dropped or renamed the item. A migration from before this build is at fault for neither, because it can't be edited.

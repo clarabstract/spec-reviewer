@@ -13,7 +13,14 @@
 //   s.at = async (point, req, n) => {}
 //   await s.close()
 //
-// The answer is {status, headers, body} or {json}. `change` is for whatever
+// The answer is {status, headers, body}, {json} or one of these words:
+//
+//   'fail'     answered with a 500
+//   'garbage'  answered with a 200 that makes no sense
+//   'drop'     the connection is cut without an answer
+//   'hang'     no answer, ever
+//
+// `change` is for whatever
 // changes something. `at` is called around it, and what it does decides how
 // that request goes:
 //
@@ -21,14 +28,18 @@
 //   'changed'  the change is made and not yet answered
 //
 //   wait for something of yours    the program is held there
-//   return 'fail'                  answered with a 500
-//   return 'drop'                  the connection is cut without an answer
+//   return one of those words      that is the answer
 //
 // `n` counts this stand-in's changes from 1, so the same run can be cut at
 // each in turn. With several stand-ins, count across them in your own `at`.
 
 import { createServer } from 'node:http';
 import { Buffer } from 'node:buffer';
+
+const WORDS = {
+  fail: { status: 500, body: 'stand-in: failed on purpose' },
+  garbage: { headers: { 'content-type': 'application/json' }, body: '\u0000{"<html>' },
+};
 
 export async function standIn(answer) {
   let changes = 0;
@@ -53,7 +64,8 @@ export async function standIn(answer) {
       };
       const a = await answer(req, change);
       if (a === 'drop') return drop();
-      const { status = 200, headers = {}, body: text = '', json } = a === 'fail' ? { status: 500, body: 'stand-in: failed on purpose' } : a ?? { status: 404 };
+      if (a === 'hang') return;
+      const { status = 200, headers = {}, body: text = '', json } = WORDS[a] ?? a ?? { status: 404 };
       outgoing.writeHead(status, json === undefined ? headers : { 'content-type': 'application/json', ...headers });
       outgoing.end(json === undefined ? text : JSON.stringify(json));
     } catch (e) {
@@ -92,5 +104,7 @@ export function findMark(mark, text) {
     }
   }
   const low = text.toLowerCase();
-  return Object.entries(forms).filter(([k, f]) => (k === 'hex' ? low : text).includes(f)).map(([k]) => k);
+  // mail wraps base64 over several lines, which JSON writes as \r\n
+  const joined = text.replace(/[\r\n]|\\[rn]/g, '');
+  return Object.entries(forms).filter(([k, f]) => (k === 'hex' ? low : text).includes(f) || (k.startsWith('base64') && joined.includes(f))).map(([k]) => k);
 }
