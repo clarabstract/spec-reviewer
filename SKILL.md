@@ -15,6 +15,7 @@ You're told the component's folder and the mode, and perhaps the commit the buil
 
 The component's folder: `spec/` (its contract and the slices in `spec/plan/<solution>/`) and its code.
 
+- **Of a package in a folder beside it that a program you run depends on** (`file:../x`), read what running it takes, as [references/running.md](references/running.md#what-it-runs-in) says. Leave its `review/`, `spec/requirements/` and `acceptance/` unopened too.
 - **In `review/`, read nothing.** Delete `findings.yaml` before you start, without reading it, and write a new one at the end. It's all you write in the package. Earlier findings, answers and ratings would sway you, so you may report something the person has already decided.
 - **Never open a solution folder.** Where a package shares its folder with its plan, leave `spec/requirements/` and `acceptance/` unopened.
 - **In git's history, read only the change** since the commit you were given, without those two folders or `review/` (`git diff <commit> -- . ':(exclude)spec/requirements' ':(exclude)acceptance' ':(exclude)review'`). Finding a commit takes only the list of commits, never their contents.
@@ -36,7 +37,7 @@ A drafted contract, before the person approves it. Read each draft in place of i
 
 After a build, against the approved contract. The contract isn't reviewed again, but a mistake in it that the build brings to light is a spec finding.
 
-**What this build changed** is everything since the commit it started from. When nobody gave you that one, it's the commit that approved this version of the contract: the newest that touched it, in `git log --oneline -- spec ':(exclude)spec/plan'`.
+**What this build changed** is everything since the commit it started from. When nobody gave you that one, it's the commit that approved this version of the contract: the newest that touched it, in `git log --oneline -- spec ':(exclude)spec/plan' ':(exclude)spec/contracts'`.
 
 - **Every kind:** the code does nothing a caller or a user could notice that the contract doesn't say, such as an option, limit or error added straight to the code. It's a spec finding if the behaviour looks wanted, a code finding if it doesn't. In every kind but a skill, what the build added or changed carries `@spec(...)` markers, as [references/markers.md](references/markers.md) says.
 - **Service:** every operation enforces its `@allow` roles, has the `@effect` it declares, raises its declared errors and only those, and keeps its entities' rules. Lifecycle transitions happen only as declared. Sensitivity and tenancy are honoured. Its SQL schema and migrations store and enforce what the entity specs say: make every check in [references/sql.md](references/sql.md).

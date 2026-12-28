@@ -19,16 +19,18 @@
 // .bat: in an argument to one of those, `&` starts another command.
 //
 // left() gives `running`, whether the program itself still is, and three lists
-// of {pid, parent, name, command}:
+// of {pid, parent, name, command, late}, `late` when it began after kill():
 //
 //   tree       had a live chain of parents back to the program when it was
 //              killed, or was started since by one that had: what ends the
 //              whole tree ends it too
 //   outside    the program started it, and it is in no such chain. One
-//              started after the kill whose parent is gone is here too
+//              started after the kill whose parent is gone is here too:
+//              see if a child in `tree` started it before it ended
 //   elsewhere  began during the run, and either its parent is gone or the
 //              system started it, as it does what a task scheduler is given.
-//              It can be anyone's, so look at each
+//              It can be anyone's, so look at each, but never print this
+//              list whole: another program's command line can hold a password
 //
 // After an end that wasn't kill(), `tree` is empty: there was none to end.
 //
@@ -150,6 +152,7 @@ export async function run(o) {
   const files = ['out', 'err'].map((k) => join(o.out, `run-${process.pid}-${n}.${k}.txt`));
   const at = windows ? await onWindows(o, files) : elsewhere(o, files);
   let killed = null;
+  let atKill = null;
   let over = false;
   const ended = (async () => {
     for (;;) {
@@ -168,7 +171,7 @@ export async function run(o) {
       const command = await at.commands([...ours].filter((id) => all.has(id)));
       return [...command].map(([pid, c]) => ({ pid, parent: all.get(pid).parent, name: all.get(pid).name, command: c }));
     },
-    async kill() { const seen = await at.kill(); killed = [...treeOf(seen.all, at.pid)].map((id) => seen.all.get(id)); await ended; },
+    async kill() { const seen = await at.kill(); atKill = seen.all; killed = [...treeOf(seen.all, at.pid)].map((id) => seen.all.get(id)); await ended; },
     ask: () => at.ask(),
     async left() {
       await sleep(500); // a child that ends with its parent takes a moment
@@ -197,7 +200,7 @@ export async function run(o) {
         else if (isNew(p) && nobodys(p)) lists.elsewhere.push(p);
       }
       const command = await at.commands(Object.values(lists).flat().map((p) => p.pid));
-      return { running, ...Object.fromEntries(Object.entries(lists).map(([k, ps]) => [k, ps.map((p) => ({ pid: p.pid, parent: p.parent, name: p.name, command: command.get(p.pid) ?? '' }))])) };
+      return { running, ...Object.fromEntries(Object.entries(lists).map(([k, ps]) => [k, ps.map((p) => ({ pid: p.pid, parent: p.parent, name: p.name, command: command.get(p.pid) ?? '', late: Boolean(atKill) && !same(atKill.get(p.pid), p) }))])) };
     },
     async end() { await at.end(); await sleep(100); over = true; },
   };

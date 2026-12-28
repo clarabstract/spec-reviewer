@@ -25,6 +25,8 @@ Two scripts do the awkward parts. The top of each says how to use it:
 - [`scripts/stand-in.mjs`](../scripts/stand-in.mjs): records requests, holds one as it arrives or once its change is made, makes it fail, and finds a marked value in text, encoded too.
 - [`scripts/run-watched.mjs`](../scripts/run-watched.mjs): starts a program, cuts off its own process and no other, and lists what is still alive.
 
+Start the program itself. When the README says `npm start` or the like, start what that script in `package.json` names, or `kill()` ends only npm.
+
 Write one script that starts from fresh stand-ins each time and prints what changed, what was sent and the exit code. Try cases side by side: those that wait for an answer take long. Keep a list of what you tried. One case can stand for others that the same code handles. Any other you didn't try isn't passed: it goes under `not-checked`.
 
 ### Steps
@@ -50,9 +52,9 @@ What's left has to be what one full run leaves, except where `repeat` says `acce
 
 Every cut is a `kill()`, which ends only the program's own process. Make some while something it started is still running. Look at `left()` after each, and after runs that ended by themselves, the failing ones included.
 
-Then stop it a few times with `ask()`, and look again. On Windows that also reaches everything that shares the program's console, its children as a rule, so it shows only what outlives the request, never what asking the program alone would leave. It never stands in for a cut. When `running` is still true, the program ignored the request and the lists say nothing yet: `kill()` it and look again. That isn't a finding by itself, since what runs the workflow then stops it outright.
+Then stop it a few times with `ask()`, give `ended` a few seconds, and look again. On Windows that also reaches everything that shares the program's console, its children as a rule, so it shows only what outlives the request, never what asking the program alone would leave. It never stands in for a cut. When `running` is still true, the program ignored the request and the lists say nothing yet: `kill()` it and look again. That isn't a finding by itself, since what runs the workflow then stops it outright.
 
-- Anything under `outside` is a finding, and so is anything left after the program ended by itself or when asked: a run past its time limit would leave it behind. It's `medium`, or `high` when what's left goes on changing things or holds a credential.
+- Anything under `outside` is a finding, but for one marked `late` that a child in the tree started and then ended: ending the whole tree would have ended that child first. So is anything left after the program ended by itself or when asked: a run past its time limit would leave it behind. It's `medium`, or `high` when what's left goes on changing things or holds a credential.
 - `tree` after a `kill()` isn't one: what runs the workflow ends the whole tree. Say it in **Notes**.
 - `elsewhere` can be anyone's: compare its command lines with what the code starts. One that isn't the program's may hold a real password, so never print or repeat it. On a busy computer there are many: look again some seconds later, and most are gone.
 
