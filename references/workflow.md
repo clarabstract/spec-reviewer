@@ -86,6 +86,8 @@ After all the runs, the failing ones above all, search for each marked value in 
 
 A value that was hashed, encrypted or cut up isn't found by a search. So read the code as well, and follow each credential and each text to every place it goes.
 
+**What the contract leaves out:** list everything the code uses, whether or not a run reached it: services and their operations, outside systems, files, folders, settings, credentials and other programs. Compare the list with `needs`. Each one that isn't there is a finding: `spec` when the workflow needs it, `code` when it doesn't. A default address or path counts, and so does what a dependency is asked to reach. The program's own folder, `WORKFLOW_START`, `WORKFLOW_COUNT_FILE` and temporary files it deletes don't. `needs` has no entry for a program it starts, so one counts as listed when the contract names it anywhere.
+
 ### Runs anywhere
 
 It starts with nothing but its settings, credentials and the two `WORKFLOW_` values, does its work and exits. Then read it for what only one operating system or runner has: a path, a computer's name, a shell, a runner's own variable or command.
