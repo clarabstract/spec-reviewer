@@ -1,0 +1,71 @@
+format: https://github.com/clarabstract/solution-planner/blob/v0.5/references/solution-spec-format.md
+solution: spec-pipeline
+
+components:
+  spec-reviewer:
+    kind: skill
+    action: modify
+    purpose: Checks one component against its contract
+    owns:
+      - what is checked in a contract before approval
+      - what is checked in built code, database and screens
+      - the format of a finding, and who logs a missed mistake
+      - running a workflow against stand-ins that fail or repeat
+      - how serious a finding is, and what a follow-up looks at
+    does-not:
+      - fix or rate what it finds
+      - review anything it wrote
+      - open a solution folder
+    requirements:
+      - requirements.contracts.trace-to-requirements
+      - requirements.contracts.shared-data-declared
+      - requirements.approve.behaviour-through-contract
+      - requirements.review.independent-of-author
+      - requirements.integrations.problem-to-working-solution
+      - requirements.review.ratings-learn
+      - requirements.workflows.stops-on-time
+      - requirements.workflows.safe-to-repeat
+      - requirements.workflows.failure-noticed
+      - requirements.workflows.runs-anywhere
+      - requirements.workflows.limited-reach
+      - requirements.workflows.claude-stays-in-bounds
+      - requirements.workflows.big-changes-stop
+      - requirements.workflows.questions-dont-block
+      - requirements.workflows.nothing-leaks
+      - requirements.review.rounds-end
+    location: https://github.com/clarabstract/spec-reviewer
+    changes:
+      - >
+        checks that library, script and workflow code names what it
+        carries out, as service and screen code already does
+      - says who logs a mistake found in a contract
+      - reviews a workflow, its contract and its behaviour
+    affects: [project-orchestrator, spec-component, solution-planner]
+    breaking: false
+
+connections:
+  orchestrator-runs-spec-reviewer:
+    from: components.project-orchestrator
+    to: components.spec-reviewer
+    uses: [review a contract, review a build]
+    contract-owner: components.spec-reviewer
+  planner-records-findings:
+    from: components.solution-planner
+    to: components.spec-reviewer
+    uses: [write a plan review's findings in its format]
+    contract-owner: components.spec-reviewer
+  contracts-read-findings:
+    from: components.spec-component
+    to: components.spec-reviewer
+    uses: [read a list of findings]
+    contract-owner: components.spec-reviewer
+  reviewer-follows-markers:
+    from: components.spec-reviewer
+    to: components.spec-links
+    uses: [list markers in code, find markers naming nothing]
+    contract-owner: components.spec-links
+  reviewer-installs:
+    from: components.spec-reviewer
+    to: components.github
+    uses: [run the reference package without installing it]
+    contract-owner: components.github

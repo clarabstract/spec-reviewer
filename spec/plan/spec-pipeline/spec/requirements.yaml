@@ -1,0 +1,104 @@
+# Requirement statements of the spec-pipeline solution, as its
+# statement script prints them. Statements only, never cases.
+approve:
+  behaviour-through-contract: >
+    Behaviour a user or a caller could notice is never added to code
+    before the contract says it, whoever asks for it.
+contracts:
+  shared-data-declared: >
+    Data that every tenant of a service shares is marked as shared
+    in its contract, which says who may add, change and remove it;
+    the person is asked if the requirements don't say. Every tenant
+    can read all of it, so nothing private to one tenant belongs
+    there. Nobody but those named can write it, not even a tenant's
+    owner or admin, but someone given a named role in any one tenant
+    can change it for all of them. Anything not marked stays with
+    one tenant, and data already kept that way becomes shared only
+    with the person's yes.
+  trace-to-requirements: >
+    For any requirement, someone can find what in each responsible
+    component's contract promises it, and what in its code carries
+    it out, for code built or changed from now on. Anything promised
+    that nobody asked for is pointed out before the contract is
+    approved.
+integrations:
+  problem-to-working-solution: >
+    A problem someone describes ends as working components that pass
+    their test cases, with every service that should be online
+    reachable by the apps that use it.
+review:
+  independent-of-author: >
+    Whoever wrote a plan, a contract or code never reviews it, and
+    no agent rates how much of its own work the reviewer should see.
+    The review comes before the reviewer is asked to decide, and is
+    done by a different model from the author's whenever one is
+    available.
+  ratings-learn: >
+    Later ratings for a reviewer take into account the ratings they
+    corrected, and the mistakes found in something rated as not
+    worth a look, whether it was in a plan, a contract or code.
+  rounds-end: >
+    Reviewing a plan or a component comes to an end. Fixes get one
+    follow-up review, unless they only made the wording clearer.
+    There is another only when the last fixes were for a problem of
+    medium severity or more, or changed what people get, what is
+    stored or who can do what. Small problems left as they are hold
+    nothing up, and are offered to the reviewer in one list now and
+    then.
+workflows:
+  big-changes-stop: >
+    A workflow about to change more than its contract allows in one
+    run stops before changing it and tells the person, so one bad
+    input can't wipe or flood what they keep.
+  claude-stays-in-bounds: >
+    Where a workflow has Claude judge something, its contract lists
+    the answers Claude may give and what each can lead to, including
+    anything Claude may approve alone. Claude can only answer, not
+    fetch, send or change anything itself; nothing outside that list
+    can happen, and an answer that doesn't fit changes nothing. Text
+    in a web page or message could still talk Claude into a wrong
+    answer that is on the list. So where Claude has read text
+    someone else wrote, or anything made from it, its answer alone
+    never deletes for good, spends money, gives access or sends
+    anything to someone else.
+  failure-noticed: >
+    The person is told when a workflow fails, without having to
+    look, and can see when each run started, how it ended and why. A
+    failure that repeats doesn't bury them in messages.
+  limited-reach: >
+    A workflow is given access only to the services, operations,
+    files and settings its contract lists, including any extra
+    access a service won't let it go without, and loses it when it
+    is removed. What runs workflows never has full rights over the
+    computer or use of the person's own sign-ins, and no workflow
+    goes on a schedule until that is so. So a workflow that is
+    misled by something it reads, or broken into, can't take over
+    the computer or use an account no workflow was given. Workflows
+    on the same computer aren't walled off from each other or from
+    what runs them: one that is broken into could use the access
+    given to the others there and the key for messages to the
+    person, but can't rewrite itself, the others or what runs them.
+  nothing-leaks: >
+    A failure message says only which workflow failed, when, and
+    what kind of failure it was. It never holds a credential,
+    personal details or text the workflow read, since the messenger
+    keeps it and planted text could mislead the person. The page
+    that shows and controls runs opens only on that computer and
+    only after signing in, so another device or a web page can't
+    read the runs or start and change a workflow.
+  questions-dont-block: >
+    A workflow that needs the person's answer asks where its
+    contract says, and carries on with everything the answer doesn't
+    affect. It doesn't ask the same thing again on every run.
+  runs-anywhere: >
+    The same workflow program runs on the person's computer or on a
+    cloud job runner. Only settings differ, where it gets its
+    credentials included.
+  safe-to-repeat: >
+    Running a workflow twice, twice at once, or again after it
+    stopped partway, leaves things as one full run would, except
+    where its contract says a repeat is acceptable. Nothing a later
+    run needs is lost if the computer it ran on is.
+  stops-on-time: >
+    A run that passes its time limit is stopped, along with
+    everything it started, and counts as failed.
