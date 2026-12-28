@@ -202,40 +202,54 @@ brings to light is a `spec` finding:
   a UX designer would.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 - `runs-only-what-it-can-contain`: it runs every UI and workflow, on a
-  copy outside the package, as the README says, and the copy it runs
-  is the one it read. Any other kind it promises only to read. Before
-  it runs a program, these have to be true of the program's own code
-  and README, not of what it depends on:
+  copy outside the package, as the README says. The copy it runs is
+  the one it read, without anything git ignores, such as `.env`. Any
+  other kind it promises only to read. Before it runs a program, these
+  have to be true of the program's own code and README, not of what it
+  depends on:
   - the address of every service and outside system, Claude included,
     comes from a setting. For a UI, a browser that answers the page's
     requests does as well
   - each credential is asked for by name, from what it is handed
-  - each file it writes is in its own folder, in the temporary folder
-    the environment names, or where a setting says
+  - each file it reads, writes or deletes is in its own folder, in the
+    home or temporary folder the environment names, or where a setting
+    says
   - each program it starts is the one that runs it, is in its own
     folder, or is named by a setting or the README, as a system tool
     found on the path can be. What it has that program do is read
     like its own code
+  - it changes nothing else on this computer, such as a schedule, a
+    service, the registry or a system setting, and ends no process it
+    didn't start
+  - its lock file names everything it installs
   - the README says how to start it
 
-  If one isn't, the program isn't run: that is a `high` finding, and
-  what a run would have shown is not checked. There is no finding,
-  only what is not checked, in two cases: this computer can't run it,
-  or its contract has it use something real that no setting can
-  replace, such as Windows' credential store. Only another account or
-  a container would do then.
+  If one isn't, or reading can't show that it is, the program isn't
+  run: that is a `high` finding, and what a run would have shown is
+  not checked. There is no finding, only what is not checked, in two
+  cases: this computer can't run it, or its contract has it use or
+  change something real that no setting can replace, such as Windows'
+  credential store or a schedule.
 
   The run gets an environment, a home folder and settings made for it,
   which hold nothing real and no credential or token from the
-  reviewer's own, and every address is a stand-in's. A UI is driven in
-  a browser profile made for the run, never one that holds the
-  person's sign-ins. It installs only what the package's lock file
-  names. The package's own stand-ins are first checked against what
-  the contracts say. The rest is trust, and the reply says so: what
-  the program depends on and what installing it runs, the network,
-  which nothing blocks, and what ignores the environment, such as
-  Windows' credential store. It never puts a workflow on a schedule,
-  and it stops and deletes all it made.
+  reviewer's own, and every address is a stand-in's. Whatever else of
+  the package's it starts, such as its own stand-ins, gets the same. A
+  UI is driven in a browser profile made for the run, never one that
+  holds the person's sign-ins. It installs only what the package's
+  lock file names and, for a UI, what drives the browser. No install
+  script runs, except one the program can't start without, which is
+  read first and named in the reply. The package's own stand-ins are
+  first checked against what the contracts say. In the run, web
+  requests that leave this computer are sent to a proxy that isn't
+  there. That stops a mistake, not a program that ignores the proxy.
+
+  The rest is trust, and the reply says so. Nothing really blocks the
+  network, and the program runs as the person. So something malicious
+  in what it depends on could read, change or send whatever the person
+  can reach, saved sign-ins included, and leave something behind. The
+  review never puts a workflow on a schedule, and it stops and deletes
+  all that it made itself.
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 
@@ -272,11 +286,11 @@ What it checks by running a workflow:
   elsewhere, and by comparing the processes before and after. What the
   program has another program start for it, such as a task scheduler,
   is found by reading the code. The program's tree is every process
-  with a live chain of parents back to it when it was stopped. A
-  process outside the tree is a finding, and so is anything left after
-  the program ended by itself or when asked. One in the tree that
-  outlives an outright stop isn't: what runs the workflow ends the
-  whole tree. The reply notes it.
+  with a live chain of parents back to it when it was stopped, and
+  whatever those start after that. A process outside the tree is a
+  finding, and so is anything left after the program ended by itself
+  or when asked. One in the tree that outlives an outright stop isn't:
+  what runs the workflow ends the whole tree. The reply notes it.
   @spec(partly: "spec-pipeline:requirements.workflows.stops-on-time")
 - `workflow-answers`: the stand-in for Claude gives every answer, one
   off the list, and near misses: a listed word inside other text, two
