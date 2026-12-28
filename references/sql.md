@@ -10,7 +10,7 @@ A file that describes the schema without being a migration, such as `db/generate
 
 The framework's `idempotency_key` table isn't in the contract, and the deployment creates it. A migration that creates it is a finding.
 
-**Before this build:** a migration is from before this build if it was already in the commit the build started from. The brief gives that commit. Without one, use the commit that approved this version of the contract (`git log -- spec`).
+**Before this build:** a migration is from before this build if it was already in the commit the build started from. The brief gives that commit. Without one, use the commit that approved this version of the contract. Find it from the list of commits alone (`git log --oneline -- spec/entities spec/schema.graphql`), never from what they hold.
 
 ## Markers
 
@@ -32,7 +32,7 @@ SQL carries `@spec(...)` markers like the handlers do: [markers.md](markers.md) 
   - A restrictive policy for all commands and all roles has `USING (tenant_id = current_setting('app.tenant_id')::uuid)`, and a `WITH CHECK` that's absent or the same. At least one permissive policy sits beside it, or no row is visible.
   - A view over it has `security_invoker`. No materialized view reads it.
 - **Global entities** (`belongs-to: global`) have no `tenant_id`, and none of the tenant parts of these checks apply. A tenant's table links to one with a plain foreign key. A global table never references a tenant's.
-- **Shared entities** (`belongs-to: every-tenant`) have no `tenant_id` either. Their row-level security is enabled and forced, `using (true)` lets every row be read, and the policies for insert, update and delete let through exactly the roles `written-by` names for `add`, `change` and `remove`: anyone for `everyone`, and no policy for `nobody`. All are permissive and to `PUBLIC`, with no others. The table isn't partitioned or inherited. Unique constraints hold across all tenants. A foreign key to one, from any table, has no action on delete or update. A shared table references only shared ones.
+- **Shared entities** (`belongs-to: every-tenant`) have no `tenant_id` either. Their row-level security is enabled and forced, `using (true)` lets every row be read, and the policies for insert, update and delete let through exactly the roles `written-by` names for `add`, `change` and `remove`: anyone for `everyone`, and no policy for `nobody`. All are permissive and to `PUBLIC`, with no others. The table isn't partitioned or inherited. Unique constraints hold across all tenants. A foreign key to one, from any table, has no action on delete or update. A shared table references only shared ones. Nothing, a migration included, copies one tenant's data into one unless the contract says so.
 - **Sensitivity:** a `secret` is stored encrypted, with the key outside the database. No `personal`, `sensitive`, `confidential` or `secret` value is copied into another table, an index expression or an error message that the contract doesn't account for.
 - **History:** a history of changes and a retention limit exist when the entity's `history` asks for them, and not otherwise.
 - **Nothing extra:** no table, column, constraint or trigger that neither the contract nor the framework accounts for. A constraint stricter than the contract refuses something it accepts, so that's a finding too. Indexes that only serve speed are fine.

@@ -1,0 +1,30 @@
+# Running a program under review
+
+For code mode on a UI or a workflow. Reviewing one means running code nobody has read yet, on this computer, as the person. **So read it first, and give it nothing real.**
+
+## Read it first
+
+Read the program's own code and README. All of these have to be true of it (not of what it depends on):
+
+- The address of every service and outside system, Claude included, comes from a setting. For a UI, a browser that answers the page's requests does as well.
+- Each credential is asked for by name, from what it is handed.
+- Each file it writes is in its own folder, in the temporary folder the environment names, or where a setting says.
+- Each program it starts is the one that runs it, is in its own folder, or is named by a setting or the README, as a system tool found on the path can be. Read what it has that program do like its own code.
+- The README says how to start it.
+
+**If one isn't true, don't run it.** That's a `high` finding, and what a run would have shown goes under `not-checked`.
+
+There's no finding, only `not-checked`, in two cases: this computer can't run it, or its contract has it use something real that no setting can replace, such as Windows' credential store. Never try it anyway with the real thing.
+
+## What it runs in
+
+- **A copy,** in a new temporary folder outside the package, made from the files you read. That folder doesn't count as another folder your brief keeps you out of. Install only what the lock file names (`npm ci`).
+- **An environment you make,** with only what the program needs: never pass on your own. The home folder and the temporary folder are empty ones in your temporary folder (`HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `TEMP`, `TMP`, `TMPDIR`), for the install too. No credential or token of yours, no config file with one.
+- **Stand-ins at every address,** the settings with a default included: a default is often the real system. Check the package's own stand-ins against `spec/contracts/` before you use them: one that's wrong the same way as the program hides the fault.
+- **For a UI, a browser profile made for the run,** never one that holds the person's sign-ins.
+
+Never put a workflow on a schedule, never sign in as a person, and never call real Claude. At the end, stop everything you started and delete the folder.
+
+## What rests on trust
+
+Nothing blocks the network, and the program runs as the person. So say in the reply's **Notes** that you trusted what it depends on, what installing that ran, and whatever ignores the environment, such as Windows' credential store.

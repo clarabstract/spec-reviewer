@@ -1,6 +1,8 @@
 # Checking markers
 
-For code mode on a component of kind `service` or `ui`. A service's handlers and SQL, and a UI's code, name the contract items they implement with a `@spec(...)` marker, so anyone can go from an item to what implements it and back. The same rules hold for all of it.
+For code mode. Code says in `@spec(...)` markers what it carries out, so anyone can go from an item to what implements it and back. In a service, its SQL, a UI and a workflow that is the contract's item. In a library and a script it's the requirement.
+
+**Only what this build added or changed needs them.** Older code of any kind doesn't, handlers and migrations included: what was already there in the commit the build started from ([sql.md](sql.md#what-counts) says which that is when nobody gave it).
 
 A marker sits in a comment on the line above what it's about, or at the end of its line. A doc comment does. One comment can hold several:
 
@@ -76,22 +78,35 @@ Nothing else needs one. A rule is marked in each place that enforces it: one the
 
 A marker is on the code that does it, not only on the button that starts it. A component several screens share carries a marker for each screen's item it implements, unless each screen passes in its own part: then that part has the marker. Tests and stories need none, and a marker there doesn't count.
 
+## What carries one in a workflow
+
+| What | Marker |
+| --- | --- |
+| The code that does a step | `workflow.steps.<step>` |
+| The code that acts on one of Claude's answers | `workflow.steps.<step>.claude.answers.<answer>` |
+| The code that holds a limit, asks, tells or remembers | `workflow.limits.<limit>`, `workflow.asks.<ask>`, `workflow.tells.<tell>`, `workflow.remembers.<name>` |
+| The code that ends the run as a named failure | `workflow.failures.<failure>` |
+
+## What carries one in a library or a script
+
+The code behind each export, option or command that a requirement asks for: `<solution>:requirements.<group>.<name>`, as the contract's own `@spec` on that item has it. One that serves no requirement needs none.
+
 ## How to check
 
 A marker says where to look. It's the author's claim, not evidence: check what's under it against the item's own text. And find the code and SQL yourself: a missing marker never excuses you from another check.
 
 Run these in the package root, with the [`spec-links`](https://github.com/clarabstract/spec-links) command (v0.3 or later). Without an install, `npx --yes github:clarabstract/spec-links#v0.3` stands in for it:
 
-- `spec-links annotations src migrations` (the folders the code and SQL are in; a UI has no `migrations`, there or below) lists each marked line with the items it claims.
+- `spec-links annotations src migrations` (the folders the code and SQL are in; only a service has `migrations`, there or below) lists each marked line with the items it claims.
 - `spec-links references <item> --in src --in migrations` lists where one item is claimed. It lists claims on anything inside the item too, so read the reference on each line: `entities.booking.rules.valid-slot` doesn't mark the table.
-- `spec-links coverage --in src --in migrations --requirements entities` prints a `dangling` line for each marker that names nothing. For a UI, it's `--requirements ui`. Ignore its `uncovered` lines and its count, which list every field of the specs.
+- `spec-links coverage --in src --in migrations --requirements entities` prints a `dangling` line for each marker that names nothing. For a UI it's `--requirements ui`, and for a workflow `--requirements workflow`. For a library or a script leave `--requirements` out. Ignore its `uncovered` lines and its count, which list every field of the specs.
 
 A claim that `references` or `coverage` lists and `annotations` doesn't is inside a string, not a comment. Count it as a missing marker.
 
-Go through the contract, not only the markers. For a UI, something claims every item: each screen, thing shown, state, action and rule. For a service, for every operation, transition, rule, identity, definition and `calculated` property, something claims it, except an identity with `judgement`, which nothing enforces, and an item that only a migration from before this build implements. When nothing does, first find out whether it's implemented at all. If it isn't, that's a finding of its own, as harmful as the gap is, unless another finding already says so.
+Go through the contract, not only the markers. Something claims every item in the tables above, except an identity with `judgement`, which nothing enforces, an answer of Claude's that leads to nothing, and an item that only code or a migration from before this build implements. When nothing does, first find out whether it's implemented at all. If it isn't, that's a finding of its own, as harmful as the gap is, unless another finding already says so.
 
 ## What to report
 
 Missing and dangling markers are one `low` finding of `kind: code` for the whole package, which cites each place. A marker that dangles counts once, as dangling. `breaks` is the item the first cited place implements. A marker on code that doesn't do what the item says isn't a marker problem: report what the code gets wrong.
 
-**A migration from before this build is never at fault for a missing or dangling marker:** it can't be edited, not even its comments, so leave it out ([sql.md](sql.md#what-counts) says which those are). Handlers can always be edited, so an older one counts.
+**Code and migrations from before this build are never at fault for a missing or dangling marker.** Leave them out.

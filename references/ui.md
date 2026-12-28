@@ -4,15 +4,15 @@ For a component of kind `ui`. [Everyday tasks](#everyday-tasks) is for both mode
 
 ## Run it
 
-1. Start the UI the way the package's README says, on this machine. It must not reach a real service: what it calls is faked, from `spec/contracts/`. Use the fake the package brings, if its README names one, after checking its answers and errors against `spec/contracts/`: a fake that's wrong the same way as the UI hides the fault. Otherwise answer its requests in the browser, as below. Never sign in with a person's account, and never point it at live data.
+1. Read [running.md](running.md): it says when a UI may be run at all, and in what. Then start it the way the package's README says. Everything it calls is faked, from `spec/contracts/`: by the fake the package brings, if its README names one, or by answering its requests in the browser, as below.
 2. Use a browser you control by script, because most states only come about when you decide what the service answers. With Playwright, `page.route` answers, delays or fails any request. If it isn't installed, install it in a temporary folder outside the package, and use a browser that's already on the machine. A browser tool that can only click is enough only if the package's own fake can bring about every state.
-3. Keep your scripts and screenshots out of the package, in a new temporary folder you make for this run and delete after. That folder doesn't count as another folder your brief keeps you out of. You write nothing there but `review/findings.yaml`. Stop every server you started.
+3. Keep your scripts and screenshots in the run's temporary folder too, never in the package.
 
-**If you can't run it,** say so first in your reply, with what stopped you, and never answer "none". When the package is why (it doesn't start as its README says, or the README doesn't say), that's a `high` finding too. When it's this machine, it isn't a finding: ask for what's missing.
+**If you can't run it,** what you'd have tried goes under `not-checked`, with what stopped you. When the package is why (it doesn't start as its README says, or the README doesn't say), that's a `high` finding too. When it's this machine, it isn't a finding.
 
 ## What to try
 
-Go through the contract item by item, and keep a list of what you tried and what happened. An item you didn't try isn't passed: name it in your reply.
+Go through the contract item by item, and keep a list of what you tried and what happened. An item you didn't try isn't passed: it goes under `not-checked`.
 
 - **Screens:** open each `url` directly, not only by clicking there, with its parameters present, missing and wrong. Reload it. Go back and forward. Open a screen without a URL through each `opened-by`.
 - **What it shows:** answer the query with data you'd recognise, and check that every part named is there, in the order given, and nothing the contract says is left out. Try long text, many records and more than one page.
