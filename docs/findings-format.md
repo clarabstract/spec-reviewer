@@ -89,7 +89,7 @@ not-checked:
       belongs to. Say it there.
 ```
 
-An entry isn't a finding: nobody rates it, agrees with it or dismisses it. It goes when a later review makes the check. What no review could check is a finding instead, usually a `low` one, because a finding can be dismissed: a repeat that is safe only because the mail system refuses it, say, when that system's own published documentation doesn't say that it does. When the component is what stopped the check, such as a program that won't start as its README says, there is a finding as well. An entry never holds what [a finding never holds](#what-a-finding-never-holds).
+An entry isn't a finding: nobody rates it, agrees with it or dismisses it. It goes when a later review makes the check. What no review could check is a finding instead, as severe as the harm it could do, because a finding can be dismissed: a repeat that is safe only because the mail system refuses it, say, when that system's own published documentation doesn't say that it does. When the component is what stopped the check, such as a program that won't start as its README says, there is a finding as well. An entry never holds what [a finding never holds](#what-a-finding-never-holds).
 
 ## A finding
 
