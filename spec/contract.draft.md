@@ -232,22 +232,22 @@ brings to light is a `spec` finding:
   change something real that no setting can replace, such as Windows'
   credential store or a schedule.
 
-  The run gets an environment, a home folder and settings made for it,
-  which hold nothing real and no credential or token from the
-  reviewer's own, and every address is a stand-in's. Whatever else of
-  the package's it starts, such as its own stand-ins, gets the same. A
-  UI is driven in a browser profile made for the run, never one that
-  holds the person's sign-ins. It installs only what the package's
-  lock file names and, for a UI, what drives the browser. Where a lock
-  file points to another folder on this computer, that folder is
-  copied too, without what git ignores, a plan's test cases or
-  `review/`, and is built from its own lock file. No install or build
-  script of a dependency runs, except those the program can't start
-  without. Each is read first and named in the reply. The package's
-  own stand-ins are first checked against what the contracts say. In
-  the run, web requests that leave this computer are sent to a proxy
-  that isn't there. That stops a mistake, not a program that ignores
-  the proxy.
+  The run gets made-up data and credentials, and an environment, a
+  home folder and settings made for it. Nothing in them is the
+  person's or the reviewer's own, a credential or token above all, and
+  every address is a stand-in's. Whatever else of the package's it
+  starts, such as its own stand-ins, gets the same. A UI is driven in
+  a browser profile made for the run, never one that holds the
+  person's sign-ins. It installs only what the package's lock file
+  names and, for a UI, what drives the browser. Where a lock file
+  points to another folder on this computer, that folder is copied
+  too, without what git ignores, a plan's test cases or `review/`, and
+  is built from its own lock file. No install or build script of a
+  dependency runs, except those the program can't start without. Each
+  is read first and named in the reply. The package's own stand-ins
+  are first checked against what the contracts say. In the run, web
+  requests that leave this computer are sent to a proxy that isn't
+  there. That stops a mistake, not a program that ignores the proxy.
 
   The rest is trust, and the reply says so. Nothing really blocks the
   network, and the program runs as the person. So something malicious
@@ -333,6 +333,15 @@ What it checks by running a workflow:
   failure message, and in another message only where the contract says
   so.
   @spec(partly: "spec-pipeline:requirements.workflows.nothing-leaks")
+  @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
+- `workflow-uses-only-what-is-listed`: it reads the code, and looks at
+  what the runs show, for everything the program uses: services and
+  their operations, outside systems, files, folders, settings,
+  credentials and other programs. Each one that the contract leaves
+  out is a finding, also when no run reached it: `spec` when the
+  workflow needs it, `code` when it doesn't. The program's own
+  folder, what every start is given and temporary files it deletes
+  don't count.
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
 - `workflow-runs-anywhere`: the program starts with nothing but its
   settings and credentials, does its work and exits. It is also read
