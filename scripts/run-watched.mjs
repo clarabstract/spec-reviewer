@@ -5,8 +5,10 @@
 //   const r = await run({ command, args, cwd, env, out: '<a folder>' });
 //   await r.ended        // {code, output, errors}: its exit code and what it wrote.
 //                        // Never comes if it hangs: race it with a timer, then kill()
-//   await r.kill()       // ends the program's own process outright, no other
-//   await r.ask()        // asks it to stop: SIGTERM, or Ctrl+Break on Windows
+//   await r.kill()       // ends the program's own process outright, no other:
+//                        // use this for every cut
+//   await r.ask()        // asks it to stop: SIGTERM to the program alone, or on
+//                        // Windows Ctrl+Break, which reaches its children too
 //   await r.left()       // what is still alive, see below
 //   await r.end()        // ends all of it. Always call this last
 //
@@ -22,8 +24,9 @@
 //
 // After an end that wasn't kill(), `tree` is empty: there was none to end.
 //
-// On Windows the program runs in a job. Ctrl+Break also reaches what shares
-// the program's console, so what ask() alone would leave can't be seen there.
+// On Windows the program runs in a job. Ctrl+Break goes to everything that
+// shares the program's console, except a child started detached or with a
+// console or group of its own.
 // Elsewhere it runs in a process group, and a child that leaves the group is
 // in `elsewhere`.
 
