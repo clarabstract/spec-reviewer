@@ -39,8 +39,15 @@ components:
         checks that library, script and workflow code names what it
         carries out, as service and screen code already does
       - says who logs a mistake found in a contract
-      - reviews a workflow, its contract and its behaviour
-    affects: [project-orchestrator, spec-component, solution-planner]
+      - >
+        reviews a workflow: its contract, its behaviour, and whether
+        its code uses anything the contract leaves out
+    affects:
+      - project-orchestrator
+      - spec-component
+      - solution-planner
+      - attention-rater
+      - review-viewer
     breaking: false
 
 connections:
@@ -52,7 +59,17 @@ connections:
   planner-records-findings:
     from: components.solution-planner
     to: components.spec-reviewer
-    uses: [write a plan review's findings in its format]
+    uses: [write and read a plan review's findings in its format]
+    contract-owner: components.spec-reviewer
+  page-reads-findings:
+    from: components.review-viewer
+    to: components.spec-reviewer
+    uses: [show a list of findings]
+    contract-owner: components.spec-reviewer
+  rater-reads-findings:
+    from: components.attention-rater
+    to: components.spec-reviewer
+    uses: [read a list of findings to rate]
     contract-owner: components.spec-reviewer
   contracts-read-findings:
     from: components.spec-component
