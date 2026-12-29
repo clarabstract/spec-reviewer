@@ -46,6 +46,9 @@
 //   const git = standInProgram('<a folder>', 'git', s.url);   // its full path
 //
 // Each start of it is a request to /git, with {args, input, env} as its json.
+// It waits for the end of its input once some has come. When none has after
+// 300 ms and it's still open, it goes on without, and the json has `open: true`:
+// read the code for what would have come later.
 // The answer's json is {output, errors, code}. Anything but a 200 ends it with
 // exit code 1. Only the Windows one has been run.
 
@@ -173,14 +176,19 @@ if (process.argv[1] === here && process.argv[2] === '--program') {
   const [url, ...args] = process.argv.slice(3);
   let input = '';
   // whoever starts it may leave its input open and send nothing
-  await new Promise((ok) => { setTimeout(ok, 300); process.stdin.on('data', (d) => { input += d; }).on('end', ok).on('error', ok); });
+  process.stdin.setEncoding('utf8');
+  const open = await new Promise((ok) => {
+    const none = setTimeout(ok, 300, true);
+    const done = () => { clearTimeout(none); ok(undefined); };
+    process.stdin.on('data', (d) => { clearTimeout(none); input += d; }).on('end', done).on('error', done);
+  });
   const answer = await new Promise((ok, no) => {
     const r = request(url, { method: 'POST', agent: false }, async (res) => {
       let text = '';
       for await (const d of res) text += d;
       if (res.statusCode === 200) ok(text); else no(new Error(text));
     });
-    r.on('error', no).end(JSON.stringify({ args, input, env: process.env }));
+    r.on('error', no).end(JSON.stringify({ args, input, open, env: process.env }));
   }).then(JSON.parse).catch((e) => ({ errors: `${e.message}\n`, code: 1 }));
   process.stdout.write(answer.output ?? '');
   process.stderr.write(answer.errors ?? '');

@@ -20,9 +20,11 @@
 //   stopAt: { path, lines: 3 }   when that file has 3 whole lines: the count
 //                                file, just before the third change
 //   await r.stopped      // true once it's cut there as kill() does, or false
-//                        // when it ended without getting there
+//                        // when it ended without getting there. Never comes if
+//                        // it hangs before that: race it with a timer, then end()
 //
-// With `hold: true` it's held there instead, until r.go(). The program goes on
+// Only the first change to `path` counts: for a later one, use the count file's
+// lines. With `hold: true` it's held there instead, until r.go(). The program goes on
 // for a moment before it stops, so look at what it had already done, and run
 // it again when that was too much.
 //

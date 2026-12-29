@@ -82,9 +82,9 @@ Each listed answer leads to what its `then`, `effects` and `calls` say and nothi
 
 ### Leaks and reach
 
-After all the runs, the failing ones above all, search for each marked value in every request to each stand-in, the output, and every file. What it hands to a program it starts, on the command line or in the environment, you find by reading.
+After all the runs, the failing ones above all, search for each marked value in every request to each stand-in, the output, and every file. The requests of a program's stand-in show its command line, input and environment. What any other program is handed, you find by reading.
 
-- **A credential** goes only to the system it opens. Never to the output, a message or a command line, and to a file only where the contract says.
+- **A credential** goes only to the system it opens. One for another system that reaches a listed program is a finding, also when the program only inherited it with the whole environment. Never to the output, a message or a command line, and to a file only where the contract says.
 - **Text it read** may be in its own output. It's never in a failure message or a failure's name, and in another message only where the contract says so.
 - **Each system** gets no more than its `sends`, and only operations in `needs` are called.
 
