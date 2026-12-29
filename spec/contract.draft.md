@@ -335,16 +335,17 @@ What it checks by running a workflow:
   @spec(partly: "spec-pipeline:requirements.workflows.claude-stays-in-bounds")
 - `workflow-leaks`: in all these runs, the failing ones too, the
   credentials and everything the program reads hold marked values. It
-  looks for them, in the usual encodings too, in each request, the
-  output and every file. A value the program hashed, encrypted or cut
-  up can't be found that way, nor one handed to another program, on
-  its command line or in its environment. So it also reads the code
-  for where each one goes. The program uses only what the contract
-  lists, and no system gets more than it says. A credential goes only
-  to what it opens: never to the output, a message or a command line,
-  and to a file only where the contract says. Text that was read may
-  be in the program's own output. It is never in a failure message,
-  and in another message only where the contract says so.
+  looks for them, in the usual encodings too, in each request, what
+  the stand-in for a listed program is handed, the output and every
+  file. A value the program hashed, encrypted or cut up can't be found
+  that way, nor one handed to a program without a stand-in. So it also
+  reads the code for where each one goes. The program uses only what
+  the contract lists, and no system gets more than it says. A
+  credential goes only to what it opens: never to the output, a
+  message or a command line, and to a file only where the contract
+  says. Text that was read may be in the program's own output. It is
+  never in a failure message, and in another message only where the
+  contract says so.
   @spec(partly: "spec-pipeline:requirements.workflows.nothing-leaks")
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
 - `workflow-uses-only-what-is-listed`: it reads the code, and looks at
