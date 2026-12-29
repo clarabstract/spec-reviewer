@@ -75,7 +75,7 @@ Its severity is the harm it would do if left:
 
 ### What you couldn't check
 
-A check you should have made and couldn't, and that a later review could, goes under `not-checked` with the reason. The review isn't finished while anything is there, so never leave one out to look finished. What no review could check is a finding instead.
+A check you should have made and couldn't, and that a later review could, goes under `not-checked` with the reason. The review isn't finished while anything is there, unless whoever acts on the review has it marked as owed, so never leave one out to look finished, and never mark one yourself. What no review could check is a finding instead.
 
 ### Reply
 
