@@ -9,7 +9,7 @@
 //     return { json: { items } };
 //   });
 //   s.url                  // what the program's setting gets
-//   s.requests             // {method, path, headers, body, json}, in order
+//   s.requests             // {method, path, headers, body, json, time}, in order
 //   s.at = async (point, req, n) => {}
 //   await s.close()
 //
@@ -20,8 +20,7 @@
 //   'drop'     the connection is cut without an answer
 //   'hang'     no answer, ever
 //
-// `change` is for whatever
-// changes something. `at` is called around it, and what it does decides how
+// `change` is for whatever changes something. `at` is called around it, and what it does decides how
 // that request goes:
 //
 //   'arrived'  as the request comes in, before the change
@@ -32,6 +31,14 @@
 //
 // `n` counts this stand-in's changes from 1, so the same run can be cut at
 // each in turn. With several stand-ins, count across them in your own `at`.
+//
+// noWayOut() is the proxy for a run: it lets nothing through, and keeps who
+// was asked for.
+//
+//   const out = await noWayOut();
+//   out.url                // what HTTP_PROXY and HTTPS_PROXY get
+//   out.asked              // host:port of each request, in order
+//   await out.close()
 
 import { createServer } from 'node:http';
 import { Buffer } from 'node:buffer';
@@ -51,7 +58,7 @@ export async function standIn(answer) {
       for await (const p of incoming) parts.push(p);
       const body = Buffer.concat(parts).toString('utf8');
       const url = new URL(incoming.url, 'http://stand-in');
-      const req = { method: incoming.method, path: url.pathname, query: url.searchParams, url: incoming.url, headers: incoming.headers, body };
+      const req = { method: incoming.method, path: url.pathname, query: url.searchParams, url: incoming.url, headers: incoming.headers, body, time: Date.now() };
       try { req.json = JSON.parse(body); } catch { /* not JSON */ }
       self.requests.push(req);
       const change = async (name, make) => {
@@ -74,6 +81,20 @@ export async function standIn(answer) {
       drop();
     }
   });
+  return listen(server, self);
+}
+
+export async function noWayOut() {
+  const self = { asked: [] };
+  const server = createServer((incoming) => {
+    try { const u = new URL(incoming.url); self.asked.push(`${u.hostname}:${u.port || 80}`); } catch { self.asked.push(incoming.headers.host ?? '?'); }
+    incoming.socket.destroy();
+  });
+  server.on('connect', (incoming, socket) => { self.asked.push(incoming.url); socket.destroy(); });
+  return listen(server, self);
+}
+
+async function listen(server, self) {
   await new Promise((ok, no) => server.once('error', no).listen(0, '127.0.0.1', ok));
   self.url = `http://127.0.0.1:${server.address().port}`;
   self.close = () => { server.closeAllConnections(); return new Promise((ok) => server.close(ok)); };

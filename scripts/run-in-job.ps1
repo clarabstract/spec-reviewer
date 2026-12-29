@@ -1,9 +1,11 @@
 # Starts one program in a job of its own and answers questions about it, one
 # line of JSON for each line it is sent. run-watched.mjs is what talks to it.
-# The first line is the program: {exe, args, cwd, env, out, err}. Then:
+# The first line is the program: {exe, args, cwd, env, out, err, stopAt}. Then:
 #   state     its exit code, or null while it runs
 #   list      the ids in the job, and every process on the computer
 #   kill      list, then ends the program's own process and no other
+#   stopped   null while `stopAt` waits, then whether it stopped the program
+#   go        lets a held program go on
 #   ask       Ctrl+Break to the program and what shares its console group
 #   commands  the command line of each process id that follows
 #   end       ends whatever is left in the job
@@ -16,7 +18,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.IO;
 using System.Text;
+using System.Threading;
 
 public static class Job {
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -39,6 +43,7 @@ public static class Job {
   [DllImport("kernel32")] static extern uint ResumeThread(IntPtr thread);
   [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
   [DllImport("ntdll")] static extern int NtSuspendProcess(IntPtr process);
+  [DllImport("ntdll")] static extern int NtResumeProcess(IntPtr process);
   [DllImport("kernel32", SetLastError = true)] static extern bool GenerateConsoleCtrlEvent(uint kind, int group);
   [DllImport("kernel32", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateFile(string name, uint access, uint share, ref Security s, uint how, uint flags, IntPtr t);
   [DllImport("kernel32", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool CreateProcess(string exe, StringBuilder line, IntPtr a, IntPtr b, bool inherit, uint flags, IntPtr env, string cwd, ref StartupInfo si, out ProcessInfo pi);
@@ -87,10 +92,42 @@ public static class Job {
     Check(CreateProcess(exe, line, IntPtr.Zero, IntPtr.Zero, true, 0x4 | 0x200 | 0x400, block, cwd, ref si, out pi));
     process = pi.process; pid = pi.pid;
     if (!AssignProcessToJobObject(job, process)) { var e = new Win32Exception(); TerminateProcess(process, 1); throw e; }
+    if (watcher != null) watcher.Start();
     ResumeThread(pi.thread); CloseHandle(pi.thread);
     CloseHandle(si.stdin); CloseHandle(si.stdout); CloseHandle(si.stderr);
     return pid;
   }
+
+  // Waits for a change to a path, or for so many lines in a file, without a
+  // pause: the program's own next step is only a moment away.
+  static Thread watcher;
+  public static volatile bool Hit, Missed;
+  public static long[] SeenJob; public static string[] SeenAll;
+
+  static string Look(string path) {
+    var f = new FileInfo(path);
+    return f.Exists ? f.Length + "|" + f.LastWriteTimeUtc.Ticks + "|" + f.CreationTimeUtc.Ticks : Directory.Exists(path) ? "folder" : "";
+  }
+  static int Lines(string path) {
+    try {
+      using (var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
+        int n = 0; for (int b; (b = f.ReadByte()) >= 0;) if (b == 10) n++;
+        return n;
+      }
+    } catch (IOException) { return 0; } catch (UnauthorizedAccessException) { return 0; }
+  }
+  // before Start
+  public static void StopAt(string path, int lines, bool hold) {
+    string before = Look(path);
+    watcher = new Thread(() => {
+      while (!(lines > 0 ? Lines(path) >= lines : Look(path) != before)) if (State() != null) { Missed = true; return; }
+      Freeze();
+      if (State() != null) { Missed = true; return; }
+      if (!hold) { SeenJob = InJob(); SeenAll = All(); Kill(); }
+      Hit = true;
+    }) { IsBackground = true, Priority = ThreadPriority.Highest };
+  }
+  public static void Go() { NtResumeProcess(process); }
 
   public static object State() { uint code; if (WaitForSingleObject(process, 0) != 0) return null; GetExitCodeProcess(process, out code); return (long)code; }
   public static void Freeze() { NtSuspendProcess(process); }
@@ -127,6 +164,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       $p = ConvertFrom-Json $line
       $env_ = [string[]]@($p.env.PSObject.Properties | ForEach-Object { "$($_.Name)=$($_.Value)" })
       $before = @([Job]::All())
+      if ($p.stopAt) { [Job]::StopAt($p.stopAt.path, [int]$p.stopAt.lines, [bool]$p.stopAt.hold) }
       Reply @{ pid = [Job]::Start($p.exe, [string[]]@($p.args), $p.cwd, $env_, $p.out, $p.err); before = $before }
       continue
     }
@@ -135,6 +173,8 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       'state' { Reply @{ code = [Job]::State() } }
       'list' { Reply (Look) }
       'kill' { [Job]::Freeze(); $seen = Look; [Job]::Kill(); Reply $seen }
+      'stopped' { Reply @{ stopped = $(if ([Job]::Hit) { $true } elseif ([Job]::Missed) { $false } else { $null }); job = @([Job]::SeenJob); all = @([Job]::SeenAll) } }
+      'go' { [Job]::Go(); Reply @{} }
       'ask' { [Job]::Ask(); Reply @{} }
       'commands' { Reply @{ of = @($rest | ForEach-Object { $id = $_; $c = Get-CimInstance Win32_Process -Filter "ProcessId=$id"; @{ pid = [int]$id; command = [string]$c.CommandLine } }) } }
       'end' { [Job]::End(); Reply @{} }

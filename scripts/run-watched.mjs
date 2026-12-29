@@ -12,7 +12,19 @@
 //   await r.list()       // what the program has running now, itself included
 //   await r.left()       // what is still alive, see below
 //   await r.end()        // ends all of it, but for what is in `elsewhere`.
-//                        // Always call this last
+//                        // Always call this last, and before the next run
+//
+// To stop it at a change to a file, give run() one of these as well:
+//
+//   stopAt: { path }             when the file there is made, changed or gone
+//   stopAt: { path, lines: 3 }   when that file has 3 whole lines: the count
+//                                file, just before the third change
+//   await r.stopped      // true once it's cut there as kill() does, or false
+//                        // when it ended without getting there
+//
+// With `hold: true` it's held there instead, until r.go(). The program goes on
+// for a moment before it stops, so look at what it had already done, and run
+// it again when that was too much.
 //
 // `env` is all the environment it gets, but for what Windows itself needs to
 // start a program. `command` is the full path of a program, never a .cmd or
@@ -43,7 +55,7 @@
 // the group is in `elsewhere`.
 
 import { spawn, execFileSync } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, readFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -94,7 +106,7 @@ async function onWindows(o, files) {
   const system = Object.fromEntries(['SystemRoot', 'SystemDrive', 'ComSpec', 'PATHEXT'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
   let started;
   try {
-    started = await say(JSON.stringify({ exe: o.command, args: o.args ?? [], cwd: o.cwd, env: { ...system, ...o.env }, out: files[0], err: files[1] }));
+    started = await say(JSON.stringify({ exe: o.command, args: o.args ?? [], cwd: o.cwd, env: { ...system, ...o.env }, out: files[0], err: files[1], stopAt: o.stopAt }));
   } catch (e) {
     host.stdin.end(); // or it keeps your script waiting
     throw e;
@@ -106,6 +118,8 @@ async function onWindows(o, files) {
     state: async () => (await say('state')).code,
     list: async () => look(await say('list')),
     kill: async () => look(await say('kill')),
+    stopped: async () => { const s = await say('stopped'); return s.stopped === null ? null : { stopped: s.stopped, ...(s.stopped && !o.stopAt.hold ? look(s) : {}) }; },
+    go: () => say('go'),
     ask: () => say('ask'),
     commands: async (ids) => new Map((ids.length ? (await say(`commands ${ids.join(' ')}`)).of : []).map((c) => [c.pid, c.command])),
     end: async () => { await say('end'); host.stdin.end(); },
@@ -125,6 +139,7 @@ function elsewhere(o, files) {
   };
   let child;
   const before = list().all;
+  const met = o.stopAt && reached(o.stopAt);
   const out = files.map((f) => openSync(f, 'a'));
   child = spawn(o.command, o.args ?? [], { cwd: o.cwd, env: o.env, detached: true, stdio: ['ignore', ...out] });
   out.forEach(closeSync);
@@ -133,16 +148,38 @@ function elsewhere(o, files) {
   child.on('error', (e) => { failed = e; });
   const endGroup = () => { if (child.pid) signal(-child.pid, 'SIGKILL'); };
   process.once('exit', endGroup); // when your script fails before end()
+  const over = () => failed || child.exitCode !== null || child.signalCode !== null;
+  let hit = null;
+  const watch = () => {
+    if (over()) hit = { stopped: false };
+    else if (!met()) setImmediate(watch);
+    else {
+      child.kill('SIGSTOP');
+      hit = { stopped: true, ...(o.stopAt.hold ? {} : list()) };
+      if (!o.stopAt.hold) child.kill('SIGKILL');
+    }
+  };
+  if (met) watch();
   return {
     pid: child.pid,
     before,
     state: async () => { if (failed) throw failed; return child.exitCode ?? (child.signalCode ? -1 : null); },
     list: async () => list(),
     kill: async () => { child.kill('SIGSTOP'); const seen = list(); child.kill('SIGKILL'); return seen; },
+    stopped: async () => hit,
+    go: async () => { child.kill('SIGCONT'); },
     ask: async () => { child.kill('SIGTERM'); },
     commands: async (ids) => new Map(ids.map((id) => { try { return [id, execFileSync('ps', ['-o', 'args=', '-p', String(id)], { encoding: 'utf8' }).trim()]; } catch { return [id, '']; } })),
     end: async () => { process.off('exit', endGroup); endGroup(); },
   };
+}
+
+// Whether a file has changed since now, or has so many lines.
+export function reached({ path, lines }) {
+  const look = () => { try { const s = statSync(path); return s.isDirectory() ? 'folder' : `${s.size}|${s.mtimeMs}|${s.ino}`; } catch { return ''; } };
+  const count = () => { try { return readFileSync(path, 'latin1').split('\n').length - 1; } catch { return 0; } };
+  const before = look();
+  return () => (lines ? count() >= lines : look() !== before);
 }
 
 export async function run(o) {
@@ -154,11 +191,26 @@ export async function run(o) {
   let killed = null;
   let atKill = null;
   let over = false;
+  const cutAt = (seen) => { atKill = seen.all; killed = [...treeOf(seen.all, at.pid)].map((id) => seen.all.get(id)); };
+  const unlessOver = (e) => { if (!over) throw e; return null; };
+  const stopped = o.stopAt && (async () => {
+    for (;;) {
+      const s = await at.stopped().catch(unlessOver);
+      if (over) return false;
+      if (s?.all) cutAt(s);
+      if (s) return s.stopped;
+      await sleep(20);
+    }
+  })();
+  stopped?.catch(() => {});
   const ended = (async () => {
     for (;;) {
+      const code = over ? null : await at.state().catch(unlessOver);
       if (over) return null;
-      const code = await at.state();
-      if (code !== null) return { code, output: readFileSync(files[0], 'utf8'), errors: readFileSync(files[1], 'utf8') };
+      if (code !== null) {
+        await stopped;
+        return { code, output: readFileSync(files[0], 'utf8'), errors: readFileSync(files[1], 'utf8') };
+      }
       await sleep(50);
     }
   })();
@@ -166,12 +218,14 @@ export async function run(o) {
   return {
     pid: at.pid,
     ended,
+    stopped,
+    go: () => at.go(),
     async list() {
       const { ours, all } = await at.list();
       const command = await at.commands([...ours].filter((id) => all.has(id)));
       return [...command].map(([pid, c]) => ({ pid, parent: all.get(pid).parent, name: all.get(pid).name, command: c }));
     },
-    async kill() { const seen = await at.kill(); atKill = seen.all; killed = [...treeOf(seen.all, at.pid)].map((id) => seen.all.get(id)); await ended; },
+    async kill() { cutAt(await at.kill()); await ended; },
     ask: () => at.ask(),
     async left() {
       await sleep(500); // a child that ends with its parent takes a moment
@@ -202,6 +256,6 @@ export async function run(o) {
       const command = await at.commands(Object.values(lists).flat().map((p) => p.pid));
       return { running, ...Object.fromEntries(Object.entries(lists).map(([k, ps]) => [k, ps.map((p) => ({ pid: p.pid, parent: p.parent, name: p.name, command: command.get(p.pid) ?? '', late: Boolean(atKill) && !same(atKill.get(p.pid), p) }))])) };
     },
-    async end() { await at.end(); await sleep(100); over = true; },
+    async end() { over = true; await at.end(); await sleep(100); },
   };
 }
