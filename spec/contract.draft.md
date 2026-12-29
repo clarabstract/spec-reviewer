@@ -238,13 +238,18 @@ brings to light is a `spec` finding:
   finding, only what is not checked. When its contract has it use or
   change something real that no setting can replace, such as Windows'
   credential store or a schedule, the reviewer first looks for a safe
-  way: run all but that step, use a made-up one of the same kind that
-  it creates and removes, use a throwaway place already on the
-  computer, or a fake account it was given. It opens no account and
-  touches nothing of the person's. A way that needs something that it
-  wasn't given leaves that as not checked, and says what it needs.
-  When no way works, that is no finding either: it is left as not
-  checked, with what was tried, and only real use will show it.
+  way: run all but that step; use a made-up one of the same kind,
+  under a name of its own that it creates and removes, where that kind
+  only holds data and starts nothing; use a new container or sandbox
+  that it starts with software already on the computer, with nothing
+  of the person's in it, and removes; or use a fake account it was
+  given. It opens no account, installs or switches on nothing for
+  this, uses no container that was already there, and touches nothing
+  of the person's. What it couldn't remove, it reports. A small change
+  that would make it testable is a finding. A way that needs something
+  that it wasn't given leaves that as not checked, and says what it
+  needs. When no way works, that is no finding either: it is left as
+  not checked, with what was tried, and only real use will show it.
 
   The run gets made-up data and credentials, and an environment, a
   home folder and settings made for it. Nothing in them is the
