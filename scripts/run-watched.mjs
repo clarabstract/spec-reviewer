@@ -17,14 +17,14 @@
 // To stop it at a change to a file, give run() one of these as well:
 //
 //   stopAt: { path }             when the file there is made, changed or gone
-//   stopAt: { path, lines: 3 }   when that file has 3 whole lines: the count
-//                                file, just before the third change
+//   stopAt: { path, lines: 3 }   when that file has 3 whole lines, for one that
+//                                gets a line at each change
 //   await r.stopped      // true once it's cut there as kill() does, or false
 //                        // when it ended without getting there. Never comes if
 //                        // it hangs before that: race it with a timer, then end()
 //
-// Only the first change to `path` counts: for a later one, use the count file's
-// lines. With `hold: true` it's held there instead, until r.go(). The program goes on
+// Only the first change to `path` counts: for a later one, use `lines`
+// where the file gets one for each. With `hold: true` it's held there instead, until r.go(). The program goes on
 // for a moment before it stops, so look at what it had already done, and run
 // it again when that was too much.
 //

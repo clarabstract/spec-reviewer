@@ -8,7 +8,7 @@ Read the program's own code and README, with its `package.json` scripts and sett
 
 - The address of every service and outside system, Claude included, comes from a setting. For a UI, a browser that answers the page's requests does as well.
 - Each credential is asked for by name, from what it is handed.
-- Each file it reads, writes or deletes is in its own folder, in the home or temporary folder the environment names, or where a setting, `WORKFLOW_COUNT_FILE` or `WORKFLOW_SAVED_FOLDER` says.
+- Each file it reads, writes or deletes is in its own folder, in the home or temporary folder the environment names, or where a setting or `WORKFLOW_SAVED_FOLDER` says.
 - Each program it starts is the one that runs it, is in its own folder, or is named by a setting or the README, as a system tool found on the path can be. Read what it has that program do like its own code.
 - It changes nothing else on this computer, such as a schedule, a service, the registry or a system setting, and ends no process it didn't start.
 - Anything it installs is named by its lock file, and the same goes for each folder on this computer that a lock file points to. What installs nothing needs none.
@@ -16,7 +16,14 @@ Read the program's own code and README, with its `package.json` scripts and sett
 
 **If one isn't true, or you can't tell, don't run it.** That's a `high` finding, and what a run would have shown goes under `not-checked`.
 
-When only this computer can't run it, there's no finding, only `not-checked`. When its contract has it use or change something real that no setting can replace, such as Windows' credential store or a schedule, no review can ever run it. That's a `spec` finding, as severe as the harm it could do unseen, and nothing goes under `not-checked`: the person can fix the contract or accept it. Read the code for what a run would have shown, and never try it with the real thing.
+When only this computer can't run it, there's no finding, only `not-checked`. When its contract has it use or change something real that no setting can replace, such as Windows' credential store or a schedule, look hard for a safe way before you call it untestable:
+
+1. **Run the rest.** Usually one step touches the real thing. Everything else is run as usual, up to that step and with its result made up.
+2. **A made-up one of the same kind,** that nothing of the person's shares: an entry, a key or a list under a name made for this run, which you create, look at and remove. Only where you can show from the code that it can reach nothing but that name, and only with the rights you have.
+3. **A place that's thrown away,** such as a container or a sandbox that is already on this computer. Never set one up, or change a system setting for it.
+4. **A fake account** that the brief gives you for this. Never open an account yourself, and never use the person's.
+
+Say in **Notes** which way you used. When a way would work but needs something you don't have, such as a fake account, it's `not-checked`, with what it needs in `why`. When a small change would make it testable, such as a setting for the name it uses, the finding suggests that. Only when none of these can work can no review ever run it. That's a `spec` finding that says what you tried and why each way failed, as severe as the harm it could do unseen, and nothing goes under `not-checked`: the person can fix the contract or accept it. Read the code for what a run would have shown, and never try it with anything the person uses.
 
 ## What it runs in
 

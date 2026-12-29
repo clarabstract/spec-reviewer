@@ -158,17 +158,17 @@ What it checks in a contract, in `spec` mode:
   nothing` are true, each answer's effects are honest whatever a step
   calls them, a go-ahead is about that very effect and only the person
   can give it, `meanwhile` doesn't do it anyway, and neither `tells`
-  nor a failure's name gives anything away. Each limit has room for
-  one line of the count file that was cut short and none for further
-  tries, and isn't far above what a normal run changes. Each other
-  program it starts reaches nothing by itself that isn't listed, never
-  has others' text in its arguments, and leaves nothing running. A
-  reason that rests on how an outside system behaves is a finding,
-  unless that system's own published documentation says it, linked or
-  copied under `spec/`. It is as severe as the harm a repeat would do:
-  `medium` at least when it would send, spend or delete twice. In
-  `code` mode a reason that the approved contract gives isn't raised
-  again, unless a run shows that it is wrong.
+  nor a failure's name gives anything away. A limit, where there is
+  one, isn't far above what a normal run changes. That there is none
+  is no finding. Each other program it starts reaches nothing by
+  itself that isn't listed, never has others' text in its arguments,
+  and leaves nothing running. A reason that rests on how an outside
+  system behaves is a finding, unless that system's own published
+  documentation says it, linked or copied under `spec/`. It is as
+  severe as the harm a repeat would do: `medium` at least when it
+  would send, spend or delete twice. In `code` mode a reason that the
+  approved contract gives isn't raised again, unless a run shows that
+  it is wrong.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
   @spec(partly: "spec-pipeline:requirements.workflows.claude-stays-in-bounds")
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
@@ -220,7 +220,7 @@ brings to light is a `spec` finding:
   - each credential is asked for by name, from what it is handed
   - each file it reads, writes or deletes is in its own folder, in the
     home or temporary folder the environment names, or where a
-    setting, `WORKFLOW_COUNT_FILE` or `WORKFLOW_SAVED_FOLDER` says
+    setting or `WORKFLOW_SAVED_FOLDER` says
   - each program it starts is the one that runs it, is in its own
     folder, or is named by a setting or the README, as a system tool
     found on the path can be. What it has that program do is read
@@ -237,9 +237,15 @@ brings to light is a `spec` finding:
   not checked. When only this computer can't run it, there is no
   finding, only what is not checked. When its contract has it use or
   change something real that no setting can replace, such as Windows'
-  credential store or a schedule, no review can run it: that is a
-  `spec` finding, which the person can decide, and nothing is left as
-  not checked.
+  credential store or a schedule, the reviewer first looks for a safe
+  way: run all but that step, use a made-up one of the same kind that
+  it creates and removes, use a throwaway place already on the
+  computer, or a fake account it was given. It opens no account and
+  touches nothing of the person's. A way that needs something it wasn't
+  given leaves that as not checked, and says what it needs. Only when
+  no way works can no review run it: that is a `spec` finding, which
+  says what was tried and which the person can decide, and nothing is
+  left as not checked.
 
   The run gets made-up data and credentials, and an environment, a
   home folder and settings made for it. Nothing in them is the
@@ -282,13 +288,9 @@ What it checks by running a workflow:
   missing once and too old once, which it has to notice before it
   changes anything. Each time it does what the contract says and ends
   with that exit code. One it doesn't name never ends as a success,
-  and going over a limit never happens. A limit is tried over several
-  tries of one start too, which get the same `WORKFLOW_START` and
-  `WORKFLOW_COUNT_FILE`. The program only adds lines to that file, one
-  for each change, and none for a change that an earlier try has a
-  line for. How often it asks each outside system is held to what the
-  contract allows, in the failing runs too. Whether the message
-  arrives is for what runs the workflow.
+  and going over a limit never happens. How often it asks each outside
+  system is held to what the contract allows, in the failing runs too.
+  Whether the message arrives is for what runs the workflow.
   @spec(partly: "spec-pipeline:requirements.workflows.failure-noticed")
   @spec(partly: "spec-pipeline:requirements.workflows.big-changes-stop")
 - `workflow-repeats`: two runs, of different starts, are held at each
