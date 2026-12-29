@@ -39,9 +39,22 @@
 //   out.url                // what HTTP_PROXY and HTTPS_PROXY get
 //   out.asked              // host:port of each request, in order
 //   await out.close()
+//
+// standInProgram() makes a program that asks a stand-in what to do, so it can
+// be recorded, held and failed like any request:
+//
+//   const git = standInProgram('<a folder>', 'git', s.url);   // its full path
+//
+// Each start of it is a request to /git, with {args, input, env} as its json.
+// The answer's json is {output, errors, code}. Anything but a 200 ends it with
+// exit code 1. Only the Windows one has been run.
 
-import { createServer } from 'node:http';
+import { createServer, request } from 'node:http';
 import { Buffer } from 'node:buffer';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const WORDS = {
   fail: { status: 500, body: 'stand-in: failed on purpose' },
@@ -94,6 +107,31 @@ export async function noWayOut() {
   return listen(server, self);
 }
 
+const here = fileURLToPath(import.meta.url);
+
+export function standInProgram(folder, name, url) {
+  const start = [here, '--program', `${url}/${encodeURIComponent(name)}`];
+  if (process.platform !== 'win32') {
+    const quote = (t) => `'${t.replaceAll("'", "'\\''")}'`;
+    const path = join(folder, name);
+    writeFileSync(path, `#!/bin/sh\nexec ${[process.execPath, ...start].map(quote).join(' ')} "$@"\n`, { mode: 0o755 });
+    return path;
+  }
+  // an .exe: a program can't start a .cmd or a script without a shell
+  const path = join(folder, `${name}.exe`);
+  const text = (t) => `@"${t.replaceAll('"', '""')}"`;
+  const code = `using System; using System.Diagnostics;
+class P { static int Main() {
+  string line = Environment.CommandLine; bool quoted = false; int i = 0;
+  for (; i < line.Length && (quoted || line[i] != ' '); i++) if (line[i] == '"') quoted = !quoted;
+  var s = new ProcessStartInfo(${text(process.execPath)}, ${text(start.map((t) => `"${t}"`).join(' '))} + line.Substring(i)) { UseShellExecute = false };
+  using (var p = Process.Start(s)) { p.WaitForExit(); return p.ExitCode; }
+} }`;
+  const shell = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  execFileSync(shell, ['-NoProfile', '-NonInteractive', '-Command', 'Add-Type -TypeDefinition $env:CODE -OutputAssembly $env:EXE -OutputType ConsoleApplication'], { env: { ...process.env, CODE: code, EXE: path }, windowsHide: true });
+  return path;
+}
+
 async function listen(server, self) {
   await new Promise((ok, no) => server.once('error', no).listen(0, '127.0.0.1', ok));
   self.url = `http://127.0.0.1:${server.address().port}`;
@@ -128,4 +166,24 @@ export function findMark(mark, text) {
   // mail wraps base64 over several lines, which JSON writes as \r\n
   const joined = text.replace(/[\r\n]|\\[rn]/g, '');
   return Object.entries(forms).filter(([k, f]) => (k === 'hex' ? low : text).includes(f) || (k.startsWith('base64') && joined.includes(f))).map(([k]) => k);
+}
+
+// What standInProgram() made runs this file.
+if (process.argv[1] === here && process.argv[2] === '--program') {
+  const [url, ...args] = process.argv.slice(3);
+  let input = '';
+  // whoever starts it may leave its input open and send nothing
+  await new Promise((ok) => { setTimeout(ok, 300); process.stdin.on('data', (d) => { input += d; }).on('end', ok).on('error', ok); });
+  const answer = await new Promise((ok, no) => {
+    const r = request(url, { method: 'POST', agent: false }, async (res) => {
+      let text = '';
+      for await (const d of res) text += d;
+      if (res.statusCode === 200) ok(text); else no(new Error(text));
+    });
+    r.on('error', no).end(JSON.stringify({ args, input, env: process.env }));
+  }).then(JSON.parse).catch((e) => ({ errors: `${e.message}\n`, code: 1 }));
+  process.stdout.write(answer.output ?? '');
+  process.stderr.write(answer.errors ?? '');
+  process.exitCode = answer.code ?? 0;
+  process.stdin.destroy();
 }
