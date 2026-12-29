@@ -241,11 +241,10 @@ brings to light is a `spec` finding:
   way: run all but that step, use a made-up one of the same kind that
   it creates and removes, use a throwaway place already on the
   computer, or a fake account it was given. It opens no account and
-  touches nothing of the person's. A way that needs something it wasn't
-  given leaves that as not checked, and says what it needs. Only when
-  no way works can no review run it: that is a `spec` finding, which
-  says what was tried and which the person can decide, and nothing is
-  left as not checked.
+  touches nothing of the person's. A way that needs something that it
+  wasn't given leaves that as not checked, and says what it needs.
+  When no way works, that is no finding either: it is left as not
+  checked, with what was tried, and only real use will show it.
 
   The run gets made-up data and credentials, and an environment, a
   home folder and settings made for it. Nothing in them is the

@@ -23,7 +23,7 @@ When only this computer can't run it, there's no finding, only `not-checked`. Wh
 3. **A place that's thrown away,** such as a container or a sandbox that is already on this computer. Never set one up, or change a system setting for it.
 4. **A fake account** that the brief gives you for this. Never open an account yourself, and never use the person's.
 
-Say in **Notes** which way you used. When a way would work but needs something you don't have, such as a fake account, it's `not-checked`, with what it needs in `why`. When a small change would make it testable, such as a setting for the name it uses, the finding suggests that. Only when none of these can work can no review ever run it. That's a `spec` finding that says what you tried and why each way failed, as severe as the harm it could do unseen, and nothing goes under `not-checked`: the person can fix the contract or accept it. Read the code for what a run would have shown, and never try it with anything the person uses.
+Say in **Notes** which way you used. When a way would work but needs something you don't have, such as a fake account, it's `not-checked`, with what it needs in `why`. When a small change would make it testable, such as a setting for the name it uses, the finding suggests that. Only when none of these can work is it something that only real use can show. That's no finding, because the component is still wanted: it goes under `not-checked`, with "No safe way to try it" and the ways you tried or looked at in `why`. Read the code more closely there for what a run would have shown, and never try it with anything the person uses. Don't build a test plan of its own for it.
 
 ## What it runs in
 
