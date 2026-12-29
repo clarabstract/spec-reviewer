@@ -88,12 +88,13 @@ What it reports:
 - `says-what-it-didnt-check`: a check below that it couldn't make, and
   that a later review could, is listed in the file under
   `not-checked`, with the reason. The review isn't finished while
-  anything is. A slice without its `plan-context.yaml` is one: the
-  no-gos can't be checked. What no review could check is a finding
-  instead, which the person can dismiss. The next review can't know
-  of any entry, so the caller names it in `items`. After a UI or a
-  workflow that wasn't run, the caller asks for a full review
-  instead, without `since` or `items`.
+  anything is, but for what the caller has marked as owed, which this
+  skill never does. A slice without its `plan-context.yaml` is one:
+  the no-gos can't be checked. What no review could check is a finding
+  instead, which the person can dismiss. The next review can't know of
+  any entry, so the caller names it in `items`. After a UI or a
+  workflow that wasn't run, the caller asks for a full review instead,
+  without `since` or `items`.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 - `reply`: one line for each finding, in the file's order, then one
   for each thing not checked, or `none` when there is neither. After
@@ -157,14 +158,16 @@ What it checks in a contract, in `spec` mode:
   whatever a step calls them, a go-ahead is about that very effect and
   only the person can give it, `meanwhile` doesn't do it anyway, and
   neither `tells` nor a failure's name gives anything away. Each limit
-  has room for one change counted twice, and none is far above what a
-  normal run changes. A reason that rests on how an outside system
-  behaves is a finding, unless that system's own published
-  documentation says it, linked or copied under `spec/`. It is as
-  severe as the harm a repeat would do: `medium` at least when it
-  would send, spend or delete twice. In `code` mode a reason that the
-  approved contract gives isn't raised again, unless a run shows that
-  it is wrong.
+  has room for one line of the count file that was cut short and none
+  for further tries, and isn't far above what a normal run changes.
+  Each other program it starts reaches nothing by itself that isn't
+  listed, never has others' text in its arguments, and leaves nothing
+  running. A reason that rests on how an outside system behaves is a
+  finding, unless that system's own published documentation says it,
+  linked or copied under `spec/`. It is as severe as the harm a repeat
+  would do: `medium` at least when it would send, spend or delete
+  twice. In `code` mode a reason that the approved contract gives
+  isn't raised again, unless a run shows that it is wrong.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
   @spec(partly: "spec-pipeline:requirements.workflows.claude-stays-in-bounds")
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
@@ -272,14 +275,17 @@ What it checks by running a workflow:
   says, when it says, and tells and remembers what it says. Then each
   thing that can fail does, in the ways the contract names and in one
   it doesn't, such as garbage or no answer, and the program is given
-  more to change than each limit allows. Each time it does what the
-  contract says and ends with that exit code. One it doesn't name
-  never ends as a success, and going over a limit never happens. A
-  limit is tried over several tries of one start too, which get the
-  same `WORKFLOW_START` and `WORKFLOW_COUNT_FILE`. The program only
-  adds lines to that file. How often it asks each outside system is
-  held to what the contract allows, in the failing runs too. Whether
-  the message arrives is for what runs the workflow.
+  more to change than each limit allows. Each program it starts is
+  missing once and too old once, which it has to notice before it
+  changes anything. Each time it does what the contract says and ends
+  with that exit code. One it doesn't name never ends as a success,
+  and going over a limit never happens. A limit is tried over several
+  tries of one start too, which get the same `WORKFLOW_START` and
+  `WORKFLOW_COUNT_FILE`. The program only adds lines to that file, one
+  for each change, and none for a change that an earlier try has a
+  line for. How often it asks each outside system is held to what the
+  contract allows, in the failing runs too. Whether the message
+  arrives is for what runs the workflow.
   @spec(partly: "spec-pipeline:requirements.workflows.failure-noticed")
   @spec(partly: "spec-pipeline:requirements.workflows.big-changes-stop")
 - `workflow-repeats`: two runs, of different starts, are held at each
@@ -293,8 +299,9 @@ What it checks by running a workflow:
   another try of the same one, also as late as it lets one begin, with
   only the files the contract lets it write still there, and once
   after a start that never came. In a run of its own, those files are
-  gone too. What is left is what one full run leaves, but for repeats
-  the contract accepts.
+  gone too. The next start finishes what one that was cut off left
+  half done, where the contract makes up missed starts. What is left
+  is what one full run leaves, but for repeats the contract accepts.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
 - `workflow-leaves-nothing-running`: those cuts stop only the
   program's own process, also while something it started is running.
@@ -343,7 +350,8 @@ What it checks by running a workflow:
   the contract lists, and no system gets more than it says. A
   credential goes only to what it opens: never to the output, a
   message or a command line, and to a file only where the contract
-  says. Text that was read may be in the program's own output. It is
+  says. Others' text reaches a listed program only on its input or in
+  a file. Text that was read may be in the program's own output. It is
   never in a failure message, and in another message only where the
   contract says so.
   @spec(partly: "spec-pipeline:requirements.workflows.nothing-leaks")
@@ -351,11 +359,12 @@ What it checks by running a workflow:
 - `workflow-uses-only-what-is-listed`: it reads the code, and looks at
   what the runs show, for everything the program uses: services and
   their operations, outside systems, files, folders, settings,
-  credentials and other programs. Each one that the contract leaves
-  out is a finding, also when no run reached it: `spec` when the
-  workflow needs it, `code` when it doesn't. The program's own folder,
-  programs that come with it, what every start is given and temporary
-  files it deletes don't count.
+  credentials and other programs, with what each of those reaches by
+  itself according to its documentation. Each one that the contract
+  leaves out is a finding, also when no run reached it: `spec` when
+  the workflow needs it, `code` when it doesn't. The program's own
+  folder, programs that come with it, what every start is given and
+  temporary files it deletes don't count.
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
 - `workflow-runs-anywhere`: the program starts with nothing but its
   settings and credentials, does its work and exits. It is also read
