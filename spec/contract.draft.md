@@ -149,20 +149,22 @@ What it checks in a contract, in `spec` mode:
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 - `workflow-contract`: every check that the format leaves to a reader
   is made, under "Check by hand" in
-  https://github.com/clarabstract/spec-component/blob/v0.9/references/workflow.md#checks
+  https://github.com/clarabstract/spec-component/blob/v0.10/references/workflow.md#checks
   Among them: each reason why a repeat is safe holds in all three
-  cases, text called the person's own really is, `builds-on` and
-  `acts-on: nothing` are true, each answer's effects are honest
-  whatever a step calls them, a go-ahead is about that very effect
-  and only the person can give it, `meanwhile` doesn't do it anyway,
-  and neither `tells` nor a failure's name gives anything away. No
-  limit is far above what a normal run changes. A reason that rests
-  on how an outside system behaves is a finding, unless that system's
-  own published documentation says it, linked or copied under
-  `spec/`. It is as severe as the harm a repeat would do: `medium` at
-  least when it would send, spend or delete twice. In `code` mode a
-  reason that the approved contract gives isn't raised again, unless a
-  run shows that it is wrong.
+  cases and as late as a run may begin, that time fits what the
+  workflow is for, text called the person's own really is, `builds-on`
+  and `acts-on: nothing` are true, each answer's effects are honest
+  whatever a step calls them, a go-ahead is about that very effect and
+  only the person can give it, `meanwhile` doesn't do it anyway, and
+  neither `tells` nor a failure's name gives anything away. Each limit
+  has room for one change counted twice, and none is far above what a
+  normal run changes. A reason that rests on how an outside system
+  behaves is a finding, unless that system's own published
+  documentation says it, linked or copied under `spec/`. It is as
+  severe as the harm a repeat would do: `medium` at least when it
+  would send, spend or delete twice. In `code` mode a reason that the
+  approved contract gives isn't raised again, unless a run shows that
+  it is wrong.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
   @spec(partly: "spec-pipeline:requirements.workflows.claude-stays-in-bounds")
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
@@ -238,21 +240,22 @@ brings to light is a `spec` finding:
   The run gets made-up data and credentials, and an environment, a
   home folder and settings made for it. Nothing in them is the
   person's or the reviewer's own, a credential or token above all, and
-  every address is a stand-in's. Whatever else of the package's it
-  starts, such as its own stand-ins, gets the same. A UI is driven in
-  a browser profile made for the run, never one that holds the
-  person's sign-ins. It installs only what the package's lock file
-  names and, for a UI, what drives the browser. Where a lock file
-  points to another folder on this computer, that folder is copied
-  too, without what git ignores, a plan's test cases or `review/`, and
-  is built from its own lock file. No install or build script of a
-  dependency runs, except those the program can't start without. Each
-  is read first and named in the reply. The package's own stand-ins
-  are first checked against what the contracts say. In the run, web
-  requests that leave this computer are sent to a proxy that lets
-  nothing through and notes the address. Each is a finding, but for
-  those a browser asks for by itself. That stops and shows a mistake,
-  not a program that ignores the proxy.
+  every address is a stand-in's, as is each other program a workflow's
+  contract lists. Whatever else of the package's it starts, such as
+  its own stand-ins, gets the same. A UI is driven in a browser
+  profile made for the run, never one that holds the person's
+  sign-ins. It installs only what the package's lock file names and,
+  for a UI, what drives the browser. Where a lock file points to
+  another folder on this computer, that folder is copied too, without
+  what git ignores, a plan's test cases or `review/`, and is built
+  from its own lock file. No install or build script of a dependency
+  runs, except those the program can't start without. Each is read
+  first and named in the reply. The package's own stand-ins are first
+  checked against what the contracts say. In the run, web requests
+  that leave this computer are sent to a proxy that lets nothing
+  through and notes the address. Each is a finding, but for those a
+  browser asks for by itself. That stops and shows a mistake, not a
+  program that ignores the proxy.
 
   The rest is trust, and the reply says so. Nothing really blocks the
   network, and the program runs as the person. So something malicious
@@ -286,11 +289,12 @@ What it checks by running a workflow:
   fails. A change to a file is cut and held too, as near to it as the
   program's own steps allow. Where a program it started makes the
   change, the whole tree is cut as well. Another run follows each, as
-  the next start and as another try of the same one, with only the
-  files the contract lets it write still there, and once after a start
-  that never came. In a run of its own, those files are gone too. What
-  is left is what one full run leaves, but for repeats the contract
-  accepts.
+  the next start and, where the contract has a start run again, as
+  another try of the same one, also as late as it lets one begin, with
+  only the files the contract lets it write still there, and once
+  after a start that never came. In a run of its own, those files are
+  gone too. What is left is what one full run leaves, but for repeats
+  the contract accepts.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
 - `workflow-leaves-nothing-running`: those cuts stop only the
   program's own process, also while something it started is running.
@@ -348,9 +352,9 @@ What it checks by running a workflow:
   their operations, outside systems, files, folders, settings,
   credentials and other programs. Each one that the contract leaves
   out is a finding, also when no run reached it: `spec` when the
-  workflow needs it, `code` when it doesn't. The program's own
-  folder, what every start is given and temporary files it deletes
-  don't count.
+  workflow needs it, `code` when it doesn't. The program's own folder,
+  programs that come with it, what every start is given and temporary
+  files it deletes don't count.
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
 - `workflow-runs-anywhere`: the program starts with nothing but its
   settings and credentials, does its work and exits. It is also read
