@@ -258,7 +258,9 @@ brings to light is a `spec` finding:
   that leave this computer are sent to a proxy that lets nothing
   through and notes the address. Each is a finding, but for those a
   browser asks for by itself. That stops and shows a mistake, not a
-  program that ignores the proxy.
+  program that ignores the proxy. The program runs as the person, and
+  nothing walls it in: reading it first is the protection, and the
+  reply says what was trusted.
 
   The rest is trust, and the reply says so. Nothing really blocks the
   network, and the program runs as the person. So something malicious

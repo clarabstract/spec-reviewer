@@ -69,7 +69,7 @@ Whoever works on the findings may add fields of its own, to the file or to a fin
 
 ## What wasn't checked
 
-It lists only what a later review could check. The review is unfinished while it lists anything, with or without findings, so whoever needs a finished review waits. An entry marked as owed, with what it waits for, no longer counts: spec-component's `scripts/owed-checks.mjs` marks one, outside this file, and says who may let it wait. The reviewer lists every entry all the same, and never marks one. Each entry has:
+It lists only what a later review could check. The review is unfinished while it lists anything, with or without findings, so whoever needs a finished review waits. In a package's review, an entry marked as owed, with what it waits for, no longer counts: spec-component's `scripts/owed-checks.mjs` marks one, outside this file, and says who may let it wait. The reviewer lists every entry all the same, and never marks one. Each entry has:
 
 | Field | Required | Holds |
 | --- | --- | --- |
