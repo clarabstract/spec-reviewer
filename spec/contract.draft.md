@@ -205,15 +205,16 @@ brings to light is a `spec` finding:
   copy outside the package, as the README says. The copy it runs is
   the one it read, without anything git ignores, such as `.env`. Any
   other kind it promises only to read. Before it runs a program, these
-  have to be true of the program's own code and README, not of what it
-  depends on:
+  have to be true of the program's own code and README, and of each
+  dependency that comes from a folder, git or a URL. A package from
+  the registry with an integrity hash is trusted:
   - the address of every service and outside system, Claude included,
     comes from a setting. For a UI, a browser that answers the page's
     requests does as well
   - each credential is asked for by name, from what it is handed
   - each file it reads, writes or deletes is in its own folder, in the
     home or temporary folder the environment names, or where a setting
-    says
+    or `WORKFLOW_COUNT_FILE` says
   - each program it starts is the one that runs it, is in its own
     folder, or is named by a setting or the README, as a system tool
     found on the path can be. What it has that program do is read
@@ -227,10 +228,12 @@ brings to light is a `spec` finding:
 
   If one isn't, or reading can't show that it is, the program isn't
   run: that is a `high` finding, and what a run would have shown is
-  not checked. There is no finding, only what is not checked, in two
-  cases: this computer can't run it, or its contract has it use or
+  not checked. When only this computer can't run it, there is no
+  finding, only what is not checked. When its contract has it use or
   change something real that no setting can replace, such as Windows'
-  credential store or a schedule.
+  credential store or a schedule, no review can run it: that is a
+  `spec` finding, which the person can decide, and nothing is left as
+  not checked.
 
   The run gets made-up data and credentials, and an environment, a
   home folder and settings made for it. Nothing in them is the
@@ -246,8 +249,10 @@ brings to light is a `spec` finding:
   dependency runs, except those the program can't start without. Each
   is read first and named in the reply. The package's own stand-ins
   are first checked against what the contracts say. In the run, web
-  requests that leave this computer are sent to a proxy that isn't
-  there. That stops a mistake, not a program that ignores the proxy.
+  requests that leave this computer are sent to a proxy that lets
+  nothing through and notes the address. Each is a finding, but for
+  those a browser asks for by itself. That stops and shows a mistake,
+  not a program that ignores the proxy.
 
   The rest is trust, and the reply says so. Nothing really blocks the
   network, and the program runs as the person. So something malicious
@@ -269,33 +274,38 @@ What it checks by running a workflow:
   never ends as a success, and going over a limit never happens. A
   limit is tried over several tries of one start too, which get the
   same `WORKFLOW_START` and `WORKFLOW_COUNT_FILE`. The program only
-  adds lines to that file. Whether the message arrives is for what
-  runs the workflow.
+  adds lines to that file. How often it asks each outside system is
+  held to what the contract allows, in the failing runs too. Whether
+  the message arrives is for what runs the workflow.
   @spec(partly: "spec-pipeline:requirements.workflows.failure-noticed")
   @spec(partly: "spec-pipeline:requirements.workflows.big-changes-stop")
 - `workflow-repeats`: two runs, of different starts, are held at each
   change and released together. A run is cut off outright at each
   change, as the request arrives and again once the change is made but
   not yet answered, and the stand-in also makes a change and then
-  fails. Another run follows each, with only the files the contract
-  lets it write still there, and once after a start that never came.
-  In a run of its own, those files are gone too. What is left is what
-  one full run leaves, but for repeats the contract accepts.
+  fails. A change to a file is cut and held too, as near to it as the
+  program's own steps allow. Where a program it started makes the
+  change, the whole tree is cut as well. Another run follows each, as
+  the next start and as another try of the same one, with only the
+  files the contract lets it write still there, and once after a start
+  that never came. In a run of its own, those files are gone too. What
+  is left is what one full run leaves, but for repeats the contract
+  accepts.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
 - `workflow-leaves-nothing-running`: those cuts stop only the
   program's own process, also while something it started is running.
   The program is also asked to stop, which on Windows reaches
   everything that shares its console, so there it can't show what
   asking the program alone would leave. What is still alive is found
-  by the run's job on Windows, or its process group or control group
-  elsewhere, and by comparing the processes before and after. What the
-  program has another program start for it, such as a task scheduler,
-  is found by reading the code. The program's tree is every process
-  with a live chain of parents back to it when it was stopped, and
-  whatever those start after that. A process outside the tree is a
-  finding, and so is anything left after the program ended by itself
-  or when asked. One in the tree that outlives an outright stop isn't:
-  what runs the workflow ends the whole tree. The reply notes it.
+  by the run's job on Windows, or its process group elsewhere, and by
+  comparing the processes before and after. What the program has
+  another program start for it, such as a task scheduler, is found by
+  reading the code. The program's tree is every process with a live
+  chain of parents back to it when it was stopped, and whatever those
+  start after that. A process outside the tree is a finding, and so is
+  anything left after the program ended by itself or when asked. One
+  in the tree that outlives an outright stop isn't: what runs the
+  workflow ends the whole tree. The reply notes it.
   @spec(partly: "spec-pipeline:requirements.workflows.stops-on-time")
 - `workflow-answers`: the stand-in for Claude gives every answer, one
   off the list, and near misses: a listed word inside other text, two
@@ -322,16 +332,15 @@ What it checks by running a workflow:
 - `workflow-leaks`: in all these runs, the failing ones too, the
   credentials and everything the program reads hold marked values. It
   looks for them, in the usual encodings too, in each request, the
-  output, every file, and what is handed to other programs, command
-  lines and environment included. A value the program hashed,
-  encrypted or cut up can't be found that way, so it also reads the
-  code for where each one goes. The program uses only what the
-  contract lists, and no system gets more than it says. A credential
-  goes only to what it opens: never to the output, a message or a
-  command line, and to a file only where the contract says. Text that
-  was read may be in the program's own output. It is never in a
-  failure message, and in another message only where the contract says
-  so.
+  output and every file. A value the program hashed, encrypted or cut
+  up can't be found that way, nor one handed to another program, on
+  its command line or in its environment. So it also reads the code
+  for where each one goes. The program uses only what the contract
+  lists, and no system gets more than it says. A credential goes only
+  to what it opens: never to the output, a message or a command line,
+  and to a file only where the contract says. Text that was read may
+  be in the program's own output. It is never in a failure message,
+  and in another message only where the contract says so.
   @spec(partly: "spec-pipeline:requirements.workflows.nothing-leaks")
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
 - `workflow-uses-only-what-is-listed`: it reads the code, and looks at
