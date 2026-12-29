@@ -4,7 +4,7 @@ For a component of kind `workflow`. The contract is `spec/workflow.yaml`, in the
 
 ## The contract, in spec mode
 
-Make every check in the format's list "Check by hand". For each `because`, work through all three cases it answers for, twice, twice at once, and after dying at any point in the step, each also as late as `begins-within`: a key the service only keeps for an hour makes a repeat safe for an hour.
+Make every check in the format's list "Check by hand". For each `because`, work through all three cases it answers for, twice, twice at once, and after dying at any point in the step, each also as late as `begins-within`, and both going on with input as old as `input-good-for` allows and starting over with other input: a key the service only keeps for an hour makes a repeat safe for an hour.
 
 - **No limit is far above what a normal run changes.**
 - **A reason that rests on how an outside system behaves** ("the mail system refuses a second one") is a finding, unless that system's own published documentation says it, linked or copied under `spec/`. It's as severe as the harm of a repeat: `medium` at least when it would send, spend or delete twice. In code mode, don't raise it again for a reason the approved contract gives, unless a run shows it's wrong.
@@ -19,7 +19,7 @@ Read the code, decide whether it may run, and set it up as [running.md](running.
 - **A stand-in for each of `needs.programs`,** which `standInProgram()` makes. Give its path to the setting in `at`, and keep the real one off `PATH`.
 - **Claude's stand-in** gives the answer you pick for each request.
 - **Marked values** in every credential, every setting that isn't an address, and every piece of text it reads, what another program gives back included: long, unlike anything else, a different one in each place, some with quotes, `+` and `&`. Leave out what has to keep a form, such as a time or an id, and follow those in the code.
-- **`WORKFLOW_START` and `WORKFLOW_COUNT_FILE`,** as the format says. Another try of one start gets the same start and the file as the last try left it. Another start gets a new one and an empty file. Make one start as old as `begins-within`, or a day without one, so a program that goes by its own clock shows.
+- **`WORKFLOW_START`, `WORKFLOW_COUNT_FILE` and `WORKFLOW_SAVED_FOLDER`,** as the format says. Another try of one start gets the same start, and the file and the folder as the last try left them. Another start gets a new one, an empty file and an empty folder. Make one start as old as `begins-within`, or a day without one, so a program that goes by its own clock shows.
 
 Two scripts do the awkward parts. The top of each says how to use it:
 
@@ -49,8 +49,9 @@ What's left has to be what one full run leaves, except where `repeat` says `acce
 - **Cut off at each change,** with `kill()`, which stands for a crash and for a computer that goes to sleep: once as the request arrives, and once when the change is made but not answered. Then run again, as the next start, which with `missed: once` finishes what was left half done, and, with `retries` or `missed: once`, as another try. Make that try once as late as `begins-within`, with a start that old and stand-ins that have forgotten what the real systems would have by then. Where a program it started makes the change, cut once more with `end()`, which ends them all.
 - **The same for each change to a file,** with `stopAt`: once at its line in the count file, and once when the file itself has changed. `hold` holds two runs there. For the failure, make the file one it can't change. If the change is always made by the time its line is there, read whether the line comes first and is on disk by then.
 - **A change that's made and then fails:** the stand-in makes it and answers with an error.
+- **Going on and starting over,** where a start is run again. After a cut and after a failure, change what the stand-ins give to read, then make the next try. While `input-good-for` lasts it goes on with what was saved. Once that has passed, which you bring about by putting an older date in the saved files, it reads everything again, asks Claude again and uses nothing that was saved. `one-try` saves nothing. Then once each with the folder empty, with a saved file cut short, and with one that isn't what the program writes: it starts over and ends right. No credential is ever in the folder.
 - **After a start that never came.**
-- **On another computer:** after a cut, run the next start with every file the program wrote gone, except those in `needs.files`. Then once with those gone too. Where a start is run again, do both as another try too, which keeps the count file.
+- **On another computer:** after a cut, run the next start with every file the program wrote gone, except those in `needs.files`. Then once with those gone too. Where a start is run again, do both as another try too, which keeps the count file, once with the saved folder and once with an empty one.
 
 ### Nothing left running
 

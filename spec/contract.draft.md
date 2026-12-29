@@ -153,21 +153,22 @@ What it checks in a contract, in `spec` mode:
   https://github.com/clarabstract/spec-component/blob/v0.10/references/workflow.md#checks
   Among them: each reason why a repeat is safe holds in all three
   cases and as late as a run may begin, that time fits what the
-  workflow is for, text called the person's own really is, `builds-on`
-  and `acts-on: nothing` are true, each answer's effects are honest
-  whatever a step calls them, a go-ahead is about that very effect and
-  only the person can give it, `meanwhile` doesn't do it anyway, and
-  neither `tells` nor a failure's name gives anything away. Each limit
-  has room for one line of the count file that was cut short and none
-  for further tries, and isn't far above what a normal run changes.
-  Each other program it starts reaches nothing by itself that isn't
-  listed, never has others' text in its arguments, and leaves nothing
-  running. A reason that rests on how an outside system behaves is a
-  finding, unless that system's own published documentation says it,
-  linked or copied under `spec/`. It is as severe as the harm a repeat
-  would do: `medium` at least when it would send, spend or delete
-  twice. In `code` mode a reason that the approved contract gives
-  isn't raised again, unless a run shows that it is wrong.
+  workflow is for, the time its input is good for fits what it reads,
+  text called the person's own really is, `builds-on` and `acts-on:
+  nothing` are true, each answer's effects are honest whatever a step
+  calls them, a go-ahead is about that very effect and only the person
+  can give it, `meanwhile` doesn't do it anyway, and neither `tells`
+  nor a failure's name gives anything away. Each limit has room for
+  one line of the count file that was cut short and none for further
+  tries, and isn't far above what a normal run changes. Each other
+  program it starts reaches nothing by itself that isn't listed, never
+  has others' text in its arguments, and leaves nothing running. A
+  reason that rests on how an outside system behaves is a finding,
+  unless that system's own published documentation says it, linked or
+  copied under `spec/`. It is as severe as the harm a repeat would do:
+  `medium` at least when it would send, spend or delete twice. In
+  `code` mode a reason that the approved contract gives isn't raised
+  again, unless a run shows that it is wrong.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")
   @spec(partly: "spec-pipeline:requirements.workflows.claude-stays-in-bounds")
   @spec(partly: "spec-pipeline:requirements.workflows.limited-reach")
@@ -218,8 +219,8 @@ brings to light is a `spec` finding:
     requests does as well
   - each credential is asked for by name, from what it is handed
   - each file it reads, writes or deletes is in its own folder, in the
-    home or temporary folder the environment names, or where a setting
-    or `WORKFLOW_COUNT_FILE` says
+    home or temporary folder the environment names, or where a
+    setting, `WORKFLOW_COUNT_FILE` or `WORKFLOW_SAVED_FOLDER` says
   - each program it starts is the one that runs it, is in its own
     folder, or is named by a setting or the README, as a system tool
     found on the path can be. What it has that program do is read
@@ -300,8 +301,11 @@ What it checks by running a workflow:
   the next start and, where the contract has a start run again, as
   another try of the same one, also as late as it lets one begin, with
   only the files the contract lets it write still there, and once
-  after a start that never came. In a run of its own, those files are
-  gone too. The next start finishes what one that was cut off left
+  after a start that never came. Another try is made with other things
+  to read, once while what was read before is still good, once when it
+  isn't, and once with what was saved gone or damaged, and goes on or
+  starts over as the contract says. In a run of its own, those files
+  are gone too. The next start finishes what one that was cut off left
   half done, where the contract makes up missed starts. What is left
   is what one full run leaves, but for repeats the contract accepts.
   @spec(partly: "spec-pipeline:requirements.workflows.safe-to-repeat")

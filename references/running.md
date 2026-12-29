@@ -8,7 +8,7 @@ Read the program's own code and README, with its `package.json` scripts and sett
 
 - The address of every service and outside system, Claude included, comes from a setting. For a UI, a browser that answers the page's requests does as well.
 - Each credential is asked for by name, from what it is handed.
-- Each file it reads, writes or deletes is in its own folder, in the home or temporary folder the environment names, or where a setting or `WORKFLOW_COUNT_FILE` says.
+- Each file it reads, writes or deletes is in its own folder, in the home or temporary folder the environment names, or where a setting, `WORKFLOW_COUNT_FILE` or `WORKFLOW_SAVED_FOLDER` says.
 - Each program it starts is the one that runs it, is in its own folder, or is named by a setting or the README, as a system tool found on the path can be. Read what it has that program do like its own code.
 - It changes nothing else on this computer, such as a schedule, a service, the registry or a system setting, and ends no process it didn't start.
 - Anything it installs is named by its lock file, and the same goes for each folder on this computer that a lock file points to. What installs nothing needs none.
