@@ -1,0 +1,185 @@
+# Where each item of the contract came from. Format:
+# https://github.com/clarabstract/attention-rater/blob/v0.2/references/provenance-format.md
+
+arguments.package:
+  origin: own
+  added: "what the review needs to know about the component is all in its folder"
+arguments.mode:
+  origin: own
+  added: "two modes and their names, that drafts are read in place of finals, and that the finals are read only for what the approved version kept to one tenant"
+arguments.built-from:
+  origin: own
+  added: "the commit that tells older code from this build's, its name, its default, and that finding the default takes only the list of commits"
+arguments.since:
+  origin: own
+  added: "a follow-up review is asked for with the commit the last one read"
+arguments.items:
+  origin: own
+  added: "without a commit, a follow-up review is asked for with a list of what changed or was left unchecked, and beside a commit the list adds to what is reviewed"
+outputs.review/findings.yaml:
+  origin: own
+  added: "where the findings go, that the last file is deleted first, what a list with nothing in it means, and that a plan's review uses the same format"
+promises.never-the-author:
+  origin: own
+  added: "an author who is asked to review says so and stops, and choosing the agent, the model and the moment is the caller's"
+promises.starts-fresh:
+  origin: told
+  quote: "yes to the rest"
+  date: 2026-12-27
+promises.changes-nothing:
+  origin: own
+  added: "the findings file is all it writes or deletes in the package, and it neither logs nor puts anything in findings/"
+promises.never-shows-cases:
+  origin: specialist
+  specialist: security
+  decision: "Leave requirement and acceptance folders unopened, read only the change from history, cover the reply, and treat a case it can't place as real"
+  why: "a package that shares its folder with its plan holds cases, and old review files are in the history"
+  checked:
+    - "promises.starts-fresh"
+    - "promises.follow-up"
+    - "outputs.review/findings.yaml"
+    - "docs/findings-format.md, on case text and quotes"
+    - "the slice's does-not"
+  date: 2026-12-27
+promises.follow-up:
+  origin: own
+  added: "it covers the change and what relies on it, what it still reports beyond that, that an unlisted finding may still stand, and that a full review is marked as one"
+promises.says-where-it-goes:
+  origin: own
+  added: "three kinds of finding, and that each names what it breaks by reference"
+promises.says-how-bad:
+  origin: told
+  quote: "yes to the rest"
+  date: 2026-12-27
+promises.says-what-it-didnt-check:
+  origin: told
+  quote: "yes to the rest"
+  date: 2026-12-27
+  added: that what the caller marked as owed doesn't keep a review from being finished, and that what no review could check is a finding the person can dismiss
+promises.reply:
+  origin: own
+  added: "one line per finding and per thing not checked, or none, and which sections can follow"
+promises.fixer-logs-the-miss:
+  origin: told
+  quote: "yes to the rest"
+  date: 2026-12-27
+promises.contract-serves-the-slices:
+  origin: own
+  added: "what is checked against the slices, that citing a requirement isn't enough, and that a stand-in built from the contract would do"
+promises.nothing-unasked:
+  origin: own
+  added: "an item that openly serves no requirement isn't a finding by itself"
+promises.shared-data:
+  origin: specialist
+  specialist: security
+  decision: "Sharing what the approved contract kept to one tenant is always a finding, and nothing copies a tenant's data into shared data"
+  why: "this review reads no record of a yes, and a migration can expose rows with every database rule intact"
+  checked:
+    - "spec-pipeline:requirements.contracts.shared-data-declared"
+    - "references/sql.md"
+    - "promises.starts-fresh"
+  date: 2026-12-27
+promises.ui-contract:
+  origin: own
+  added: "a UI's contract is also checked for whether people could do everyday tasks without surprise"
+promises.workflow-contract:
+  origin: told
+  quote: yes to the rest
+  date: 2026-12-27
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: sound as a whole
+    date: 2026-12-29
+  added: that the time a run may begin fits what the workflow is for, and what a started program reaches, that how long input may be used fits what is read, and that having no limit is no finding
+promises.does-what-the-contract-says:
+  origin: told
+  quote: "yes to all"
+  date: 2026-12-27
+promises.nothing-behind-the-contract:
+  origin: own
+  added: "when such behaviour is a finding on the contract and when on the code"
+promises.code-names-what-it-carries-out:
+  origin: own
+  title: Older code can stay without links to its contract
+  added: >
+    code added or changed needs a marker, older code of any kind doesn't, library and script code names the requirement and other code the contract's item, missing markers are one low finding, and checking them needs spec-links v0.3 or later, run from GitHub when it isn't installed
+  gets: >
+    Small changes to an old package stay small: nobody has to go through the whole package adding markers.
+  costs: >
+    In packages built before this, you can't go from every promise to its code. For old service and UI code that is looser than today, when a missing marker is reported.
+  alternative:
+    text: >
+      Older service and UI code still needs markers, as today, and only older library and script code is excused.
+    gets: >
+      Every promise of a service or UI leads to its code after its next review.
+    costs: >
+      The next change to each older service or UI also has to add the missing markers, once per package.
+promises.ui-build:
+  origin: own
+  added: "a real browser, two widths, keyboard, an accessibility check, everyday tasks and a UX designer's look"
+promises.runs-only-what-it-can-contain:
+  origin: told
+  quote: "all good"
+  date: 2026-12-29
+  added: "which safe ways it may use, and that a small change that would make it testable is a finding"
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: "a made-up entry only of a kind that holds data and starts nothing, a container only when new and empty of the person's, and what couldn't be removed is reported"
+    why: "something that starts a program would outlive the review; weighed by a trade-off reviewer, who found it worth it"
+    date: 2026-12-29
+promises.workflow-steps:
+  origin: own
+  added: "which failures and limits are brought about, one the contract doesn't name included, that a limit is tried in one try, that a program it starts is missing or too old, how often an outside system is asked, and that the message itself isn't checked"
+promises.workflow-repeats:
+  origin: own
+  added: "where runs are cut off and held together, at a change to a file and with the whole tree too, that another try begins as late as it may, that the next start finishes what was left half done, that two at once are of different starts, and which files the next one starts with, and that a try is given saved input that is fresh, stale and damaged"
+promises.workflow-leaves-nothing-running:
+  origin: own
+  added: "a cut ends only the program's own process, that it's also asked to stop and what that can't show on Windows, how what is left is found, what counts as the program's tree, whatever that starts later included, and which of what is left is a finding"
+promises.workflow-answers:
+  origin: own
+  added: "which answers and near misses the stand-in gives, and that each go-ahead is tried unanswered, refused and from the wrong place"
+promises.workflow-claude-has-no-tools:
+  origin: specialist
+  specialist: security
+  decision: "The program switches tools off itself, a stand-in answer that asks for a tool changes nothing, and no run gets a real Claude credential"
+  why: "a tool off only in the account's settings looks off in a review and could be on under the runner. Real Claude on made-up examples: not worth asking now, and easy to add later"
+  checked:
+    - "spec-pipeline:requirements.workflows.claude-stays-in-bounds"
+    - "promises.workflow-answers"
+    - "promises.runs-only-what-it-can-contain"
+  date: 2026-12-27
+promises.workflow-leaks:
+  origin: specialist
+  specialist: security
+  decision: "Keep credentials out of output, messages and command lines, read text out of every failure message, hand others' text to a listed program only on its input or in a file, search what its stand-in is handed too, and read the code for what a search can't find"
+  why: "the requirement allows no exception for failure messages, and hashed or cut-up values escape a search"
+  checked:
+    - "spec-pipeline:requirements.workflows.nothing-leaks"
+    - "spec-pipeline:requirements.workflows.limited-reach"
+    - "promises.workflow-contract"
+    - "promises.runs-only-what-it-can-contain"
+  date: 2026-12-29
+promises.workflow-uses-only-what-is-listed:
+  origin: own
+  added: what counts as something the program uses and what doesn't, that it's a finding also when no run reached it, and whether it is for the contract or the code to change
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: sound, and the reference carries it out
+    date: 2026-12-29
+promises.workflow-runs-anywhere:
+  origin: own
+  added: "it is run on one system and read for what only one system or runner has"
+finding:contain-clause-undoes-the-trust-rule:
+  origin: specialist
+  specialist: security
+  decision: "Upheld and settled: the clause applies only to the two not-checked cases, the temporary file and the system tool are named, and its last sentence goes"
+  why: another account doesn't help a computer that can't run the program, and the sentence gives a reviewer nothing to do
+  checked:
+    - promises.runs-only-what-it-can-contain
+    - references/running.md
+  date: 2026-12-28
+  of: a4c13UEr-a8nYB6N
